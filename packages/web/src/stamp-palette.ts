@@ -3,10 +3,14 @@ import type { Stamp } from '@comet/shared';
 const STORAGE_KEY = 'comet_stamp_palette';
 
 /**
- * パレットの推奨上限。初期パレットと同じ 30 個で、デスクトップ（1 行 13 個）なら 3 行に収まる。
+ * パレットの推奨上限。初期パレット（30 個）に 10 個まで足せる 40 個で、デスクトップ（1 行 13 個）なら 4 行に収まる。
  * これを超えても追加はできるが、超えた分は編集中に赤く示して減らすよう促す
  */
-export const MAX_PALETTE_SIZE = 30;
+export const MAX_PALETTE_SIZE = 40;
+
+/** 初期パレットの個数。半分を OS の絵文字、半分をカスタムスタンプにする */
+export const DEFAULT_PALETTE_SIZE = 30;
+const DEFAULT_CUSTOM_STAMP_COUNT = DEFAULT_PALETTE_SIZE / 2;
 
 /** 保存データの健全性を守るための絶対上限。ここを超える追加と読み込みは受け付けない */
 export const PALETTE_HARD_LIMIT = 100;
@@ -21,8 +25,11 @@ export interface PaletteEntry {
   name: string;
 }
 
-/** よく使う反応を中心にした初期パレット（30 個） */
-export const DEFAULT_PALETTE: readonly PaletteEntry[] = [
+/**
+ * 初期パレットに入れる絵文字。よく使う反応から順に並べる。
+ * 先頭の半分を使い、カスタムスタンプが足りないときは続きで埋める
+ */
+export const DEFAULT_EMOJI_ENTRIES: readonly PaletteEntry[] = [
   { id: 'emoji-1f44f', name: '👏' },
   { id: 'emoji-1f389', name: '🎉' },
   { id: 'emoji-1f602', name: '😂' },
@@ -54,6 +61,25 @@ export const DEFAULT_PALETTE: readonly PaletteEntry[] = [
   { id: 'emoji-1faf6', name: '🫶' },
   { id: 'emoji-1f44b', name: '👋' },
 ];
+
+/**
+ * 初期パレット。絵文字 15 個のあとに、登録済みのカスタムスタンプを一覧の先頭から 15 個並べる。
+ * カスタムスタンプが 15 個に満たないとき（まだ読み込み中のときも含む）は、残りを絵文字で埋める
+ */
+export function buildDefaultPalette(
+  customStamps: readonly Stamp[]
+): PaletteEntry[] {
+  const custom = customStamps
+    .slice(0, DEFAULT_CUSTOM_STAMP_COUNT)
+    .map(paletteEntryFromStamp);
+  const emoji = DEFAULT_EMOJI_ENTRIES.slice(
+    0,
+    DEFAULT_PALETTE_SIZE - custom.length
+  );
+  const emojiFirst = emoji.slice(0, DEFAULT_PALETTE_SIZE / 2);
+  const emojiFill = emoji.slice(DEFAULT_PALETTE_SIZE / 2);
+  return [...emojiFirst, ...custom, ...emojiFill];
+}
 
 const EMOJI_ID_PATTERN = /^emoji-[0-9a-f]+(-[0-9a-f]+)*$/;
 
@@ -119,22 +145,29 @@ function isPalette(value: unknown): value is PaletteEntry[] {
   return new Set(value.map((entry) => entry.id)).size === value.length;
 }
 
-export function isDefaultPalette(entries: readonly PaletteEntry[]): boolean {
+export function isDefaultPalette(
+  entries: readonly PaletteEntry[],
+  customStamps: readonly Stamp[]
+): boolean {
+  const defaults = buildDefaultPalette(customStamps);
   return (
-    entries.length === DEFAULT_PALETTE.length &&
-    entries.every((entry, index) => entry.id === DEFAULT_PALETTE[index].id)
+    entries.length === defaults.length &&
+    entries.every((entry, index) => entry.id === defaults[index].id)
   );
 }
 
-/** 保存済みのパレットを返す。未保存・壊れている・Storage が使えない場合は初期パレット */
-export function loadStampPalette(): PaletteEntry[] {
+/**
+ * 保存済みのパレットを返す。未保存・壊れている・Storage が使えない場合は null。
+ * null のあいだは初期パレット（buildDefaultPalette）を出し、カスタムスタンプの一覧に合わせて変わる
+ */
+export function loadStampPalette(): PaletteEntry[] | null {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [...DEFAULT_PALETTE];
+    if (!raw) return null;
     const parsed: unknown = JSON.parse(raw);
-    return isPalette(parsed) ? parsed : [...DEFAULT_PALETTE];
+    return isPalette(parsed) ? parsed : null;
   } catch {
-    return [...DEFAULT_PALETTE];
+    return null;
   }
 }
 
