@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { type Stamp } from '@comet/shared';
 import { SectionBase } from '../common/SectionBase';
 import { StampPalette } from './StampPalette';
 import { PaletteEditorDialog } from './PaletteEditorDialog';
 import {
+  buildDefaultPalette,
   clearStampPalette,
   isDefaultPalette,
   loadStampPalette,
@@ -28,20 +29,25 @@ export function StampPicker({
   onSelectStamp,
   disabled = false,
 }: StampPickerProps) {
-  const [palette, setPalette] = useState(() => loadStampPalette());
+  // 保存したパレット。null のあいだは初期パレットを出す（カスタムスタンプの読み込みや追加に合わせて変わる）
+  const [savedPalette, setSavedPalette] = useState(() => loadStampPalette());
   const [isEditorOpen, setEditorOpen] = useState(false);
+  const palette = useMemo(
+    () => savedPalette ?? buildDefaultPalette(customStamps),
+    [savedPalette, customStamps]
+  );
 
   // パレットは変更のたびに保存し、初期状態に戻ったら保存を消す
   useEffect(() => {
-    if (isDefaultPalette(palette)) {
+    if (savedPalette === null) {
       clearStampPalette();
     } else {
-      saveStampPalette(palette);
+      saveStampPalette(savedPalette);
     }
-  }, [palette]);
+  }, [savedPalette]);
 
   const handleSave = (entries: PaletteEntry[]) => {
-    setPalette(entries);
+    setSavedPalette(isDefaultPalette(entries, customStamps) ? null : entries);
     setEditorOpen(false);
   };
 

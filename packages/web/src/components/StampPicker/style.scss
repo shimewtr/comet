@@ -170,13 +170,13 @@
     cursor: grabbing;
   }
 
-  // 推奨上限（30個）を超えた位置のスタンプ。編集中に赤く示し、外すか前へ動かすよう促す
+  // 推奨上限（40 個）を超えた位置のスタンプ。編集中に赤く示し、外すか前へ動かすよう促す
   .stamp-palette.is-editing .stamp-palette-button.is-over-limit {
     border-color: $color-error-border;
     background-color: $color-error-bg;
   }
 
-  // パレット直下の件数（n/30）。上限を超えたら赤くする
+  // パレット直下の件数（n/40）。上限を超えたら赤くする
   .stamp-palette-count {
     margin: 0;
     color: $color-text-muted;

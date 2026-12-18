@@ -1,9 +1,9 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import type { Stamp } from '@comet/shared';
 import {
-  DEFAULT_PALETTE,
   MAX_PALETTE_SIZE,
   PALETTE_HARD_LIMIT,
+  buildDefaultPalette,
   isDefaultPalette,
   movePaletteEntry,
   paletteEntryFromStamp,
@@ -147,8 +147,8 @@ function PaletteEditor({
               <button
                 type="button"
                 className="palette-editor-button"
-                onClick={() => setDraft([...DEFAULT_PALETTE])}
-                disabled={isDefaultPalette(draft)}
+                onClick={() => setDraft(buildDefaultPalette(customStamps))}
+                disabled={isDefaultPalette(draft, customStamps)}
               >
                 はじめの状態に戻す
               </button>

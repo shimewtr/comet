@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { useInMemoryLocalStorage } from './test-utils/local-storage';
 import {
-  DEFAULT_PALETTE,
+  DEFAULT_EMOJI_ENTRIES,
+  DEFAULT_PALETTE_SIZE,
   MAX_PALETTE_SIZE,
   PALETTE_HARD_LIMIT,
+  buildDefaultPalette,
   clearStampPalette,
   isDefaultPalette,
   loadStampPalette,
@@ -17,9 +19,8 @@ const STORAGE_KEY = 'comet_stamp_palette';
 describe('stamp-palette', () => {
   useInMemoryLocalStorage();
 
-  it('returns the default palette when nothing is saved', () => {
-    expect(loadStampPalette()).toEqual(DEFAULT_PALETTE);
-    expect(isDefaultPalette(loadStampPalette())).toBe(true);
+  it('returns null (use the default palette) when nothing is saved', () => {
+    expect(loadStampPalette()).toBeNull();
   });
 
   it('round-trips a saved palette', () => {
@@ -29,7 +30,7 @@ describe('stamp-palette', () => {
     ];
     saveStampPalette(palette);
     expect(loadStampPalette()).toEqual(palette);
-    expect(isDefaultPalette(loadStampPalette())).toBe(false);
+    expect(isDefaultPalette(palette, [])).toBe(false);
   });
 
   it('falls back to the default palette for invalid data', () => {
@@ -37,10 +38,10 @@ describe('stamp-palette', () => {
       STORAGE_KEY,
       JSON.stringify([{ id: 'emoji-1f44f' }])
     );
-    expect(loadStampPalette()).toEqual(DEFAULT_PALETTE);
+    expect(loadStampPalette()).toBeNull();
 
     window.localStorage.setItem(STORAGE_KEY, '{not json');
-    expect(loadStampPalette()).toEqual(DEFAULT_PALETTE);
+    expect(loadStampPalette()).toBeNull();
   });
 
   it('rejects palettes with duplicate ids or too many entries', () => {
@@ -51,14 +52,14 @@ describe('stamp-palette', () => {
         { id: 'emoji-1f44f', name: '👏' },
       ])
     );
-    expect(loadStampPalette()).toEqual(DEFAULT_PALETTE);
+    expect(loadStampPalette()).toBeNull();
 
     const tooMany = Array.from({ length: PALETTE_HARD_LIMIT + 1 }, (_, i) => ({
       id: `emoji-${i.toString(16)}`,
       name: 'x',
     }));
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(tooMany));
-    expect(loadStampPalette()).toEqual(DEFAULT_PALETTE);
+    expect(loadStampPalette()).toBeNull();
   });
 
   it('keeps palettes that exceed the recommended size but not the hard limit', () => {
@@ -68,6 +69,45 @@ describe('stamp-palette', () => {
     );
     saveStampPalette(overRecommended);
     expect(loadStampPalette()).toEqual(overRecommended);
+  });
+
+  it('allows up to 40 entries while the default has 30', () => {
+    expect(MAX_PALETTE_SIZE).toBe(40);
+    expect(DEFAULT_PALETTE_SIZE).toBe(30);
+  });
+
+  it('builds the default palette from 15 emoji and the first 15 custom stamps', () => {
+    const stamps = Array.from({ length: 20 }, (_, i) => ({
+      id: `stamp-${i}`,
+      name: `s${i}`,
+      imageUrl: `https://example.com/${i}.png`,
+      category: 'custom' as const,
+    }));
+    const palette = buildDefaultPalette(stamps);
+    expect(palette).toHaveLength(30);
+    expect(palette.slice(0, 15)).toEqual(DEFAULT_EMOJI_ENTRIES.slice(0, 15));
+    expect(palette.slice(15).map((entry) => entry.id)).toEqual(
+      stamps.slice(0, 15).map((stamp) => stamp.id)
+    );
+    expect(isDefaultPalette(palette, stamps)).toBe(true);
+  });
+
+  it('fills the default palette with emoji when custom stamps are few', () => {
+    const stamps = [
+      {
+        id: 'stamp-a',
+        name: 'a',
+        imageUrl: 'https://example.com/a.png',
+        category: 'custom' as const,
+      },
+    ];
+    const palette = buildDefaultPalette(stamps);
+    expect(palette).toHaveLength(30);
+    expect(palette[15].id).toBe('stamp-a');
+    expect(palette.filter((entry) => entry.id.startsWith('emoji-'))).toEqual(
+      DEFAULT_EMOJI_ENTRIES.slice(0, 29)
+    );
+    expect(buildDefaultPalette([])).toEqual(DEFAULT_EMOJI_ENTRIES.slice(0, 30));
   });
 
   it('clears the saved palette', () => {
