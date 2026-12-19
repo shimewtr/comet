@@ -496,7 +496,7 @@ private struct StampFaceView: View {
   }
 }
 
-private struct AnimatedStampImage: NSViewRepresentable {
+struct AnimatedStampImage: NSViewRepresentable {
   let image: NSImage
 
   func makeNSView(context: Context) -> NSImageView {
@@ -513,6 +513,16 @@ private struct AnimatedStampImage: NSViewRepresentable {
       imageView.image = image
     }
     imageView.animates = true
+  }
+
+  // NSImageViewは元画像の大きさを固有サイズとして持ち、frameを指定しても画像の大きさで描かれる。
+  // 呼び出し側が決めた枠いっぱいに収め、画像の大きさに関係なく同じサイズで表示する。
+  func sizeThatFits(
+    _ proposal: ProposedViewSize,
+    nsView: NSImageView,
+    context: Context
+  ) -> CGSize? {
+    proposal.replacingUnspecifiedDimensions(by: .zero)
   }
 }
 
