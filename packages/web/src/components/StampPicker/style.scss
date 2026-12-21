@@ -239,7 +239,7 @@
         background-position-y: -$stamp-tab-icon-size;
       }
 
-      .stamp-browser-tab-star {
+      .stamp-browser-tab-drawn {
         color: $stamp-tab-icon-active-color;
       }
     }
@@ -267,8 +267,8 @@
     background-repeat: no-repeat;
   }
 
-  // 星は標準の画像にないので SVG で描き、標準のアイコンと同じ色を付ける
-  .stamp-browser-tab-star {
+  // 星と Comet のロゴは標準の画像にないので SVG で描き、標準のアイコンと同じ色を付ける
+  .stamp-browser-tab-drawn {
     background-image: none;
     color: $stamp-tab-icon-color;
   }

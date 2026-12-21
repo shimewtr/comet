@@ -20,7 +20,7 @@ interface Section {
 
 /**
  * タブのアイコン。emoji-picker-react 標準のアイコン画像（横に 10 個並んだスプライト）の何列目を使うか。
- * 先頭の共通のスタンプは標準に合うアイコンがないので、同じ線の太さと色で描いた星（StarTabIcon）を使う
+ * 先頭の共通のスタンプとカスタムは、標準の画像を使わずに SVG で描く（StarTabIcon、CometTabIcon）
  */
 const TAB_ICON_COLUMN: Record<string, number> = {
   smileys_people: 0,
@@ -31,23 +31,42 @@ const TAB_ICON_COLUMN: Record<string, number> = {
   objects: 5,
   symbols: 6,
   flags: 7,
-  custom: 9,
 };
 
-/** 先頭の共通のスタンプのタブに使う星。標準のアイコン（20px の枠に描いた線画）と大きさ・線の太さをそろえる */
-function StarTabIcon() {
+/** SVG で描くタブのアイコン。標準のアイコン（20px の枠に描いた線画）と大きさ・線の太さをそろえる */
+function DrawnTabIcon({ children }: { children: React.ReactNode }) {
   return (
     <svg
-      className="stamp-browser-tab-icon stamp-browser-tab-star"
+      className="stamp-browser-tab-icon stamp-browser-tab-drawn"
       viewBox="1.5 1.7 17 17"
       fill="none"
       stroke="currentColor"
       strokeWidth="1.05"
+      strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      <path d="M10 4.1l1.53 4.1 4.37.18-3.43 2.72 1.17 4.22L10 12.9l-3.64 2.42 1.17-4.22L4.1 8.38l4.37-.18z" />
+      {children}
     </svg>
+  );
+}
+
+/** 先頭の共通のスタンプのタブに使う星 */
+function StarTabIcon() {
+  return (
+    <DrawnTabIcon>
+      <path d="M10 4.1l1.53 4.1 4.37.18-3.43 2.72 1.17 4.22L10 12.9l-3.64 2.42 1.17-4.22L4.1 8.38l4.37-.18z" />
+    </DrawnTabIcon>
+  );
+}
+
+/** カスタムのタブに使う Comet のロゴ（輪と、輪を突き抜ける彗星） */
+function CometTabIcon() {
+  return (
+    <DrawnTabIcon>
+      <path d="M16.4 3.8L6.79 10.76A1.9 1.9 0 1 0 9.44 13.41z" />
+      <path d="M16.66 8.04A7 7 0 1 1 12.16 3.54" />
+    </DrawnTabIcon>
   );
 }
 
@@ -141,6 +160,8 @@ export function StampBrowser({
           >
             {section.key === 'shared' ? (
               <StarTabIcon />
+            ) : section.key === 'custom' ? (
+              <CometTabIcon />
             ) : (
               <span
                 className="stamp-browser-tab-icon"
