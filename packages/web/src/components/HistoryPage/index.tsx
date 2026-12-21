@@ -92,7 +92,7 @@ function download(name: string, content: string, type: string) {
   URL.revokeObjectURL(url);
 }
 
-const csvCell = (value: unknown) => {
+const csvCell = (value: string | number | undefined) => {
   let text = String(value ?? '');
   if (/^[=+\-@]/.test(text)) text = `'${text}`;
   return `"${text.replace(/"/g, '""')}"`;

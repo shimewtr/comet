@@ -138,10 +138,8 @@ async function handleMessage(event: APIGatewayProxyWebsocketEventV2) {
     };
     const polls = createPollHandlers(context);
     const rooms = createRoomHandlers(context, polls.currentPoll);
-    const posts = createPostHandlers(
-      context,
-      apiGatewayClient,
-      polls.recordStampVote
+    const posts = createPostHandlers(context, apiGatewayClient, (...args) =>
+      polls.recordStampVote(...args)
     );
 
     switch (message.type) {

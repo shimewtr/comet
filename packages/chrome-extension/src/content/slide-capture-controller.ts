@@ -1,7 +1,6 @@
 import { GLOBAL_ROOM_ID } from '@comet/shared';
+import { sendToBackground, type ExtensionResponse } from '../messages';
 import type { CometSettings } from '../settings';
-
-type CaptureResult = { success: boolean; dataUrl?: string; error?: string };
 
 /** Observes slide changes and records a capture only while this client holds the Room lock. */
 export class SlideCaptureController {
@@ -140,14 +139,12 @@ export class SlideCaptureController {
     overlays.forEach((element) => {
       element.style.visibility = 'hidden';
     });
-    let result: CaptureResult;
+    let result: ExtensionResponse;
     try {
       await new Promise((resolve) =>
         requestAnimationFrame(() => requestAnimationFrame(resolve))
       );
-      result = await chrome.runtime.sendMessage({
-        type: 'CAPTURE_VISIBLE_TAB',
-      });
+      result = await sendToBackground({ type: 'CAPTURE_VISIBLE_TAB' });
     } finally {
       overlays.forEach((element, index) => {
         element.style.visibility = visibility[index] ?? '';

@@ -1,3 +1,4 @@
+import { sendToBackground, type ExtensionMessage } from '../messages';
 import { DEFAULT_SETTINGS, loadSettings } from '../settings';
 import { GLOBAL_ROOM } from '@comet/shared';
 import { loadRoomList, populateRoomSelect } from './room-list';
@@ -121,7 +122,7 @@ async function main() {
         await chrome.tabs.sendMessage(tab.id, {
           type: 'TOGGLE_COMMENTS',
           enabled: isEnabled,
-        });
+        } satisfies ExtensionMessage);
       } catch (error) {
         console.log('Failed to send message to tab:', error);
         // タブにコンテンツスクリプトが読み込まれていない場合でも続行
@@ -130,7 +131,7 @@ async function main() {
     }
 
     // 状態を保存
-    chrome.storage.local.set({ commentsEnabled: isEnabled });
+    await chrome.storage.local.set({ commentsEnabled: isEnabled });
   });
 
   // WebアプリのURLから接続設定（/comet-config.json）を自動取得する
@@ -220,11 +221,11 @@ async function main() {
       return;
     }
     await chrome.storage.sync.set({ webAppUrl });
-    const response = await chrome.runtime.sendMessage({ type: 'START_AUTH' });
-    if (!response?.success) {
+    const response = await sendToBackground({ type: 'START_AUTH' });
+    if (!response.success) {
       showSaveMessage(
         saveMessage,
-        response?.error ?? 'ログインを開始できませんでした',
+        response.error ?? 'ログインを開始できませんでした',
         'error'
       );
     }

@@ -86,7 +86,7 @@ describe('useWebSocketConnection', () => {
 
     const { result } = renderHook(() =>
       useWebSocketConnection({
-        socketRef: { current: null } as never,
+        socketRef: { current: null },
         setError: vi.fn(),
         onOpen,
         onFailed,

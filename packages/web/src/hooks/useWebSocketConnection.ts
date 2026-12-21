@@ -30,7 +30,7 @@ export function useWebSocketConnection({
 
   useEffect(() => {
     let active = true;
-    loadRuntimeConfig().then((config) => {
+    void loadRuntimeConfig().then((config) => {
       if (active) {
         setWebsocketUrl(
           config.websocketUrl || import.meta.env.VITE_WEBSOCKET_URL || ''

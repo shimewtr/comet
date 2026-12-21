@@ -3,6 +3,7 @@ import {
   GLOBAL_ROOM_ID,
   WebSocketMessageType,
 } from '@comet/shared';
+import { parseExtensionMessage } from '../messages';
 import { loadSettings, type CometSettings } from '../settings';
 import { CommentRenderer } from './comment-renderer';
 import { QrRenderer } from './qr-renderer';
@@ -141,19 +142,22 @@ chrome.storage.onChanged.addListener((_, area) => {
         console.error('Comet: Failed to apply settings:', error)
       );
 });
-chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  if (message.type === 'TOGGLE_COMMENTS') {
-    if (message.enabled) {
-      comments?.enable();
-      stamps?.enable();
-    } else {
-      comments?.disable();
-      stamps?.disable();
-    }
-    sendResponse({ success: true });
-  } else sendResponse({ success: false, error: 'Unknown message type' });
-  return true;
-});
+chrome.runtime.onMessage.addListener(
+  (message: unknown, _sender, sendResponse) => {
+    const request = parseExtensionMessage(message);
+    if (request?.type === 'TOGGLE_COMMENTS') {
+      if (request.enabled) {
+        comments?.enable();
+        stamps?.enable();
+      } else {
+        comments?.disable();
+        stamps?.disable();
+      }
+      sendResponse({ success: true });
+    } else sendResponse({ success: false, error: 'Unknown message type' });
+    return true;
+  }
+);
 window.addEventListener('beforeunload', cleanup);
 initialize().catch((error) =>
   console.error('Comet: Failed to initialize:', error)

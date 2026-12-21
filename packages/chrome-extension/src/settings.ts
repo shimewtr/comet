@@ -55,7 +55,7 @@ export async function loadSettings(): Promise<CometSettings> {
     chrome.storage.sync.get(storageDefaults),
     chrome.storage.local.get(['authToken', 'authTokenExpiresAt']),
   ]);
-  const settings = { ...DEFAULT_SETTINGS, ...stored } as CometSettings;
+  const settings = { ...DEFAULT_SETTINGS, ...stored };
   settings.authToken =
     typeof localAuth.authToken === 'string'
       ? localAuth.authToken

@@ -1,5 +1,4 @@
 const esbuild = require('esbuild');
-const path = require('path');
 
 async function build() {
   try {

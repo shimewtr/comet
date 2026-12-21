@@ -17,10 +17,12 @@ async function apiUrl(path: string): Promise<string> {
 async function get<T>(path: string): Promise<T> {
   const response = await fetch(await apiUrl(path), { cache: 'no-store' });
   if (!response.ok) {
-    const body = await response.json().catch(() => ({}));
+    const body = (await response.json().catch(() => ({}))) as {
+      message?: string;
+    };
     throw new Error(body.message || '履歴の取得に失敗しました');
   }
-  return response.json();
+  return (await response.json()) as T;
 }
 
 export function getHistoryRooms(

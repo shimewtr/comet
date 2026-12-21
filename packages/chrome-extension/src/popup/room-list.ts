@@ -28,9 +28,9 @@ export async function loadRoomList(
       void socket
         .connect()
         .then(() => socket.send(WebSocketMessageType.ROOM_LIST_REQUEST, {}))
-        .catch((error) => {
+        .catch((error: unknown) => {
           clearTimeout(timeout);
-          reject(error);
+          reject(error instanceof Error ? error : new Error(String(error)));
         });
     });
   } finally {

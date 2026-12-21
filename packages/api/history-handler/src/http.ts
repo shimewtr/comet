@@ -50,7 +50,9 @@ export function decodeCursor(
 ): Record<string, AttributeValue> | undefined {
   if (!value) return undefined;
   try {
-    return JSON.parse(Buffer.from(value, 'base64url').toString('utf8'));
+    return JSON.parse(
+      Buffer.from(value, 'base64url').toString('utf8')
+    ) as Record<string, AttributeValue>;
   } catch {
     throw new Error('invalid cursor');
   }
