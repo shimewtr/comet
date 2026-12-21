@@ -10,11 +10,16 @@ interface CustomStampManagerProps {
   uploading: boolean;
   onDeleteStamp: (stampId: string) => Promise<void>;
   onUploadStamp: (file: File, name: string) => Promise<void>;
+  /**
+   * 一覧を経ずに追加画面だけを開く（スタンプ欄の「＋ カスタムスタンプを追加」から）。
+   * 渡した言葉を名前欄に入れておき、追加・キャンセルしたらそのまま閉じる
+   */
+  uploadOnlyWithName?: string | null;
 }
 
 /**
  * カスタムスタンプの一覧・削除・追加をまとめたダイアログ群。
- * ヘッダーの「…」メニューから開く。API 呼び出しは useCustomStamps に任せ、ここは確認と結果表示だけを持つ
+ * ヘッダーの「…」メニューから開く（スタンプ欄の検索からは追加画面だけを開く）。API 呼び出しは useCustomStamps に任せ、ここは確認と結果表示だけを持つ
  */
 export function CustomStampManager({
   isOpen,
@@ -23,8 +28,14 @@ export function CustomStampManager({
   uploading,
   onDeleteStamp,
   onUploadStamp,
+  uploadOnlyWithName = null,
 }: CustomStampManagerProps) {
   const [showUploadDialog, setShowUploadDialog] = useState(false);
+  const isUploadOnly = uploadOnlyWithName !== null;
+  const closeUploadDialog = () => {
+    setShowUploadDialog(false);
+    if (isUploadOnly) onClose();
+  };
 
   const handleDelete = async (stampId: string, event: React.MouseEvent) => {
     event.stopPropagation();
@@ -42,8 +53,8 @@ export function CustomStampManager({
   const handleUpload = async (file: File, name: string) => {
     try {
       await onUploadStamp(file, name);
-      // 追加後は一覧に戻って、登録されたことを確かめられるようにする
-      setShowUploadDialog(false);
+      // 一覧から開いたときは一覧に戻って、登録されたことを確かめられるようにする
+      closeUploadDialog();
       alert('スタンプをアップロードしました！');
     } catch (error) {
       console.error('Upload error:', error);
@@ -56,15 +67,18 @@ export function CustomStampManager({
   return (
     <>
       <ManageDialog
-        isOpen={isOpen && !showUploadDialog}
+        isOpen={isOpen && !isUploadOnly && !showUploadDialog}
         stamps={customStamps}
         onClose={onClose}
         onDeleteStamp={handleDelete}
         onOpenUploadDialog={() => setShowUploadDialog(true)}
       />
       <UploadDialog
-        isOpen={isOpen && showUploadDialog}
-        onClose={() => setShowUploadDialog(false)}
+        // 開くたびに名前欄を入れ直す
+        key={uploadOnlyWithName ?? ''}
+        isOpen={isOpen && (isUploadOnly || showUploadDialog)}
+        onClose={closeUploadDialog}
+        initialName={uploadOnlyWithName ?? ''}
         onUpload={handleUpload}
         uploading={uploading}
       />

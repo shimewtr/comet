@@ -46,9 +46,9 @@ describe('CommentForm', () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it('saves and restores the selected appearance when enabled', () => {
+  it('saves and restores the selected appearance automatically', () => {
     const { unmount } = render(<CommentForm onSubmit={vi.fn()} />);
-    fireEvent.click(screen.getByRole('checkbox', { name: '設定を保存' }));
+    expect(screen.queryByRole('checkbox', { name: '設定を保存' })).toBeNull();
     chooseSetting('サイズ', '大');
     chooseSetting('速度', '速い');
 
@@ -60,10 +60,52 @@ describe('CommentForm', () => {
     render(<CommentForm onSubmit={vi.fn()} />);
     expect(screen.getByRole('button', { name: 'サイズ: 大' })).toBeTruthy();
     expect(screen.getByRole('button', { name: '速度: 速い' })).toBeTruthy();
-    expect(
-      screen.getByRole<HTMLInputElement>('checkbox', { name: '設定を保存' })
-        .checked
-    ).toBe(true);
+  });
+
+  it('clears the saved appearance when every setting is back to default', () => {
+    render(<CommentForm onSubmit={vi.fn()} />);
+    chooseSetting('サイズ', '大');
+    expect(window.localStorage.getItem(STORAGE_KEY)).not.toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '設定をリセット' }));
+    expect(window.localStorage.getItem(STORAGE_KEY)).toBeNull();
+  });
+
+  it('hides and shows the preview, remembering the choice', () => {
+    const { unmount } = render(<CommentForm onSubmit={vi.fn()} />);
+    const toggle = screen.getByRole('button', { name: 'プレビューを表示' });
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByLabelText('コメントのプレビュー')).toBeTruthy();
+
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute('aria-pressed')).toBe('false');
+    expect(screen.queryByLabelText('コメントのプレビュー')).toBeNull();
+
+    unmount();
+    render(<CommentForm onSubmit={vi.fn()} />);
+    expect(screen.queryByLabelText('コメントのプレビュー')).toBeNull();
+  });
+
+  it('shows a send key on mobile keyboards and ignores Enter while composing', () => {
+    render(<CommentForm onSubmit={vi.fn()} />);
+    const input = screen.getByRole('textbox');
+    expect(input.getAttribute('enterkeyhint')).toBe('send');
+
+    const composing = new KeyboardEvent('keydown', {
+      key: 'Enter',
+      isComposing: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    input.dispatchEvent(composing);
+    expect(composing.defaultPrevented).toBe(true);
+
+    const plain = new KeyboardEvent('keydown', {
+      key: 'Enter',
+      bubbles: true,
+      cancelable: true,
+    });
+    input.dispatchEvent(plain);
+    expect(plain.defaultPrevented).toBe(false);
   });
 
   it('submits with the chosen style', () => {

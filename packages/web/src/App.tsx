@@ -47,6 +47,12 @@ function LiveApp() {
   const { customStamps, uploading, deleteStamp, uploadStamp } =
     useCustomStamps();
   const [isStampManagerOpen, setStampManagerOpen] = useState(false);
+  // スタンプ欄の検索から開いたときは、一覧を経ずに追加画面を開き、検索した言葉を名前に入れておく
+  const [stampUploadName, setStampUploadName] = useState<string | null>(null);
+  const openStampManager = (uploadName: string | null = null) => {
+    setStampUploadName(uploadName);
+    setStampManagerOpen(true);
+  };
 
   useEffect(() => {
     const wasConnected = prevConnectedRef.current;
@@ -107,7 +113,7 @@ function LiveApp() {
                 { label: '履歴を見る', href: '/history' },
                 {
                   label: 'カスタムスタンプを管理',
-                  onSelect: () => setStampManagerOpen(true),
+                  onSelect: () => openStampManager(),
                 },
               ]}
             />
@@ -127,6 +133,7 @@ function LiveApp() {
               <StampPicker
                 customStamps={customStamps}
                 onSelectStamp={handleStampSelect}
+                onAddCustomStamp={(name) => openStampManager(name)}
                 disabled={!isConnected || isJoiningRoom}
               />
             </div>
@@ -143,6 +150,7 @@ function LiveApp() {
       <CustomStampManager
         isOpen={isStampManagerOpen}
         onClose={() => setStampManagerOpen(false)}
+        uploadOnlyWithName={stampUploadName}
         customStamps={customStamps}
         uploading={uploading}
         onDeleteStamp={deleteStamp}

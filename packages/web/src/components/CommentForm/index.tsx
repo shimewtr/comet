@@ -17,6 +17,7 @@ import { SectionBase } from '../common/SectionBase';
 import {
   BoltIcon,
   ClearFormatIcon,
+  EyeIcon,
   SparklesIcon,
   SpeedIcon,
   TextSizeIcon,
@@ -25,7 +26,9 @@ import { SettingMenu } from './SettingMenu';
 import {
   clearCommentStyleSettings,
   loadCommentStyleSettings,
+  loadPreviewVisible,
   saveCommentStyleSettings,
+  savePreviewVisible,
 } from '../../comment-style-settings';
 import {
   ANIMATION_LABELS,
@@ -87,7 +90,9 @@ export function CommentForm({ onSubmit, disabled = false }: CommentFormProps) {
   const [animation, setAnimation] = useState<CommentAnimation>(
     savedSettings?.animation ?? DEFAULT_ANIMATION
   );
-  const [shouldPersist, setShouldPersist] = useState(savedSettings !== null);
+  const [isPreviewVisible, setPreviewVisible] = useState(() =>
+    loadPreviewVisible()
+  );
   const [isDanmakuMode, setIsDanmakuMode] = useState(false);
   const [cooldownRemaining, setCooldownRemaining] = useState(0); // 残り秒数
   const danmakuTimeoutsRef = useRef<number[]>([]);
@@ -105,13 +110,24 @@ export function CommentForm({ onSubmit, disabled = false }: CommentFormProps) {
     };
   }, []);
 
+  // 職人設定は変えるたびにブラウザへ保存し、次に開いたときも同じ見た目で書けるようにする。
+  // すべて初期値に戻ったら保存を消す
   useEffect(() => {
-    if (shouldPersist) {
-      saveCommentStyleSettings({ color, size, speedOption, animation });
-    } else {
+    const isDefault =
+      color === DEFAULT_COLOR &&
+      size === DEFAULT_SIZE &&
+      speedOption === DEFAULT_SPEED &&
+      animation === DEFAULT_ANIMATION;
+    if (isDefault) {
       clearCommentStyleSettings();
+    } else {
+      saveCommentStyleSettings({ color, size, speedOption, animation });
     }
-  }, [shouldPersist, color, size, speedOption, animation]);
+  }, [color, size, speedOption, animation]);
+
+  useEffect(() => {
+    savePreviewVisible(isPreviewVisible);
+  }, [isPreviewVisible]);
 
   const startCooldown = (durationMs: number) => {
     const endAt = Date.now() + durationMs;
@@ -197,6 +213,16 @@ export function CommentForm({ onSubmit, disabled = false }: CommentFormProps) {
     }
   };
 
+  // 日本語入力の変換確定の Enter で送信されないようにする（Safari は変換中の Enter でもフォームを送信する）
+  const handleInputKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (
+      event.key === 'Enter' &&
+      (event.nativeEvent.isComposing || event.keyCode === 229)
+    ) {
+      event.preventDefault();
+    }
+  };
+
   // 盛り上げモード中はスタイルがランダムになるので、個別の設定メニューは触れないようにする
   const toggleDanmakuMode = () => {
     setIsDanmakuMode((current) => !current);
@@ -273,14 +299,19 @@ export function CommentForm({ onSubmit, disabled = false }: CommentFormProps) {
               <BoltIcon />
             </button>
 
-            <label className="persist-chip">
-              <input
-                type="checkbox"
-                checked={shouldPersist}
-                onChange={(event) => setShouldPersist(event.target.checked)}
-              />
-              設定を保存
-            </label>
+            {/* プレビューは見たい人だけ出せるように切り替えられる。選んだ状態はブラウザに残す */}
+            <button
+              type="button"
+              className="preview-chip"
+              aria-label="プレビューを表示"
+              data-tooltip={
+                isPreviewVisible ? 'プレビューを隠す' : 'プレビューを表示'
+              }
+              aria-pressed={isPreviewVisible}
+              onClick={() => setPreviewVisible((current) => !current)}
+            >
+              <EyeIcon />
+            </button>
 
             {/* 職人設定をワンタッチで初期値に戻す */}
             <button
@@ -295,37 +326,39 @@ export function CommentForm({ onSubmit, disabled = false }: CommentFormProps) {
             </button>
           </div>
 
-          <div
-            className="comment-preview"
-            aria-label="コメントのプレビュー"
-            aria-live="polite"
-          >
-            {isDanmakuMode ? (
-              <p className="comment-preview-note">
-                コメントを一気に送信して、画面を盛り上げます！
-              </p>
-            ) : !previewText ? (
-              <p className="comment-preview-note">
-                コメントを入力するとプレビューできます
-              </p>
-            ) : (
-              <span
-                key={`${previewText}-${color}-${size}-${animation}`}
-                className="comment-preview-track"
-              >
+          {isPreviewVisible && (
+            <div
+              className="comment-preview"
+              aria-label="コメントのプレビュー"
+              aria-live="polite"
+            >
+              {isDanmakuMode ? (
+                <p className="comment-preview-note">
+                  コメントを一気に送信して、画面を盛り上げます！
+                </p>
+              ) : !previewText ? (
+                <p className="comment-preview-note">
+                  コメントを入力するとプレビューできます
+                </p>
+              ) : (
                 <span
-                  className={`comment-preview-text comment-preview-animation-${animation}`}
-                  style={{
-                    color,
-                    fontSize: `${COMMENT_SIZES[size] * PREVIEW_SIZE_SCALE}px`,
-                    textShadow: `-1px -1px 0 ${previewShadowColor}, 1px -1px 0 ${previewShadowColor}, -1px 1px 0 ${previewShadowColor}, 1px 1px 0 ${previewShadowColor}, 0 0 4px ${previewShadowColor}`,
-                  }}
+                  key={`${previewText}-${color}-${size}-${animation}`}
+                  className="comment-preview-track"
                 >
-                  {previewText}
+                  <span
+                    className={`comment-preview-text comment-preview-animation-${animation}`}
+                    style={{
+                      color,
+                      fontSize: `${COMMENT_SIZES[size] * PREVIEW_SIZE_SCALE}px`,
+                      textShadow: `-1px -1px 0 ${previewShadowColor}, 1px -1px 0 ${previewShadowColor}, -1px 1px 0 ${previewShadowColor}, 1px 1px 0 ${previewShadowColor}, 0 0 4px ${previewShadowColor}`,
+                    }}
+                  >
+                    {previewText}
+                  </span>
                 </span>
-              </span>
-            )}
-          </div>
+              )}
+            </div>
+          )}
 
           {/* 入力してすぐ送れるように、入力欄と送信ボタンは同じ行に置く */}
           <div className="composer-input-row">
@@ -338,6 +371,9 @@ export function CommentForm({ onSubmit, disabled = false }: CommentFormProps) {
               disabled={disabled}
               className="comment-input"
               maxLength={100}
+              // スマホのキーボードの確定キーを「送信」にし、押したらそのまま送れることを示す
+              enterKeyHint="send"
+              onKeyDown={handleInputKeyDown}
             />
             <button
               type="submit"

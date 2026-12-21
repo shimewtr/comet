@@ -24,10 +24,10 @@ $breakpoint-xs: 400px;
       border-color $transition-base,
       box-shadow $transition-base;
 
-    // 設定やツールバーの操作では光らせず、入力欄そのものにフォーカスがあるときだけ枠を強調する
+    // 設定やツールバーの操作では光らせず、入力欄そのものにフォーカスがあるときだけ枠を強調する。
+    // 枠はツールバーとプレビューまで囲んで大きいので、外側のリングは付けず枠線の色だけ変える
     &:has(.comment-input:focus) {
       border-color: $color-primary;
-      box-shadow: $shadow-focus;
     }
   }
 
@@ -136,33 +136,6 @@ $breakpoint-xs: 400px;
     }
   }
 
-  .persist-chip {
-    display: inline-flex;
-    align-items: center;
-    height: $button-height-sm;
-    padding: 0 $space-sm;
-    gap: $space-xs;
-    border: $border-width-thin solid $color-border;
-    border-radius: 999px;
-    background-color: $color-bg-white;
-    color: $color-text-secondary;
-    font-size: $font-xs;
-    white-space: nowrap;
-    cursor: pointer;
-    user-select: none;
-
-    input {
-      width: 14px;
-      height: 14px;
-      margin: 0;
-      accent-color: $color-primary;
-    }
-
-    &:has(input:focus-visible) {
-      box-shadow: $shadow-focus;
-    }
-  }
-
   // チップから開くドロップダウンメニュー
   .setting-menu-list {
     z-index: $z-dropdown;
@@ -257,7 +230,8 @@ $breakpoint-xs: 400px;
 
   // 設定チップと盛り上げモードのトグル。丸いピル型で、押すと選択肢が下に開く
   .setting-chip,
-  .danmaku-chip {
+  .danmaku-chip,
+  .preview-chip {
     display: inline-flex;
     align-items: center;
     height: $button-height-sm;
@@ -342,7 +316,8 @@ $breakpoint-xs: 400px;
   }
 
   // 盛り上げモードはアイコンだけの丸ボタン
-  .danmaku-chip {
+  .danmaku-chip,
+  .preview-chip {
     justify-content: center;
     width: $button-height-sm;
     padding: 0;
@@ -442,7 +417,7 @@ $breakpoint-xs: 400px;
   @media (max-width: $breakpoint-sm) {
     .setting-chip,
     .danmaku-chip,
-    .persist-chip,
+    .preview-chip,
     .composer-reset {
       height: $chip-height-compact;
       font-size: $font-xs;
@@ -464,6 +439,7 @@ $breakpoint-xs: 400px;
     }
 
     .danmaku-chip,
+    .preview-chip,
     .composer-reset {
       width: $chip-height-compact;
     }

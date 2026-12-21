@@ -28,6 +28,63 @@ interface StampPaletteProps {
 const DRAG_THRESHOLD = 6;
 /** 周りのスタンプが滑って空きを作るアニメーションの長さ */
 const MOVE_DURATION_MS = 180;
+/** 押したスタンプの分身が浮かび上がって消えるまでの長さ */
+const FLY_DURATION_MS = 600;
+/** 分身が浮かび上がる高さ（px） */
+const FLY_DISTANCE = 72;
+/** 分身が左右に流れる幅の最大（px）。連打したときに重なりすぎないよう、毎回少しずらす */
+const FLY_DRIFT = 24;
+
+/**
+ * 押したスタンプの小さな分身を、ボタンの上から浮かび上がらせて消す（送ったことの手応え）。
+ * 自分の画面だけの演出なので、ボタンの外（document.body）に置いてパレットのレイアウトを動かさない
+ */
+function launchFlyingStamp(
+  button: HTMLElement,
+  stamp: Stamp,
+  onDone: (fly: HTMLElement) => void
+): HTMLElement {
+  const rect = button.getBoundingClientRect();
+  let fly: HTMLElement;
+  if (stamp.imageUrl) {
+    const img = document.createElement('img');
+    img.src = stamp.imageUrl;
+    img.alt = '';
+    fly = img;
+  } else {
+    fly = document.createElement('span');
+    fly.textContent = stamp.name;
+  }
+  fly.className = 'stamp-fly';
+  fly.setAttribute('aria-hidden', 'true');
+  fly.style.left = `${rect.left + rect.width / 2}px`;
+  fly.style.top = `${rect.top + rect.height / 2}px`;
+  document.body.appendChild(fly);
+
+  const drift = (Math.random() - 0.5) * FLY_DRIFT;
+  const animation = fly.animate(
+    [
+      { transform: 'translate(-50%, -50%) scale(0.6)', opacity: 0 },
+      {
+        transform: `translate(calc(-50% + ${drift / 3}px), calc(-50% - ${FLY_DISTANCE / 3}px)) scale(1)`,
+        opacity: 1,
+        offset: 0.25,
+      },
+      {
+        transform: `translate(calc(-50% + ${drift}px), calc(-50% - ${FLY_DISTANCE}px)) scale(0.85)`,
+        opacity: 0,
+      },
+    ],
+    { duration: FLY_DURATION_MS, easing: 'ease-out' }
+  );
+  const remove = () => {
+    fly.remove();
+    onDone(fly);
+  };
+  animation.onfinish = remove;
+  animation.oncancel = remove;
+  return fly;
+}
 
 interface DragState {
   id: string;
@@ -63,6 +120,8 @@ export function StampPalette({
 }: StampPaletteProps) {
   const [drag, setDrag] = useState<DragState | null>(null);
   const pressAnimationsRef = useRef(new Map<string, Animation>());
+  // 浮かび上がっている途中の分身。パレットが消えたら残さず片付ける
+  const flyingRef = useRef(new Set<HTMLElement>());
   // document に付けたリスナーから最新の状態を読むための ref
   const dragRef = useRef<DragState | null>(null);
   dragRef.current = drag;
@@ -92,6 +151,8 @@ export function StampPalette({
     () => () => {
       pressAnimationsRef.current.forEach((animation) => animation.cancel());
       pressAnimationsRef.current.clear();
+      flyingRef.current.forEach((fly) => fly.remove());
+      flyingRef.current.clear();
     },
     []
   );
@@ -99,6 +160,8 @@ export function StampPalette({
   /**
    * `:active` では拾えない macOS の「タップでクリック」でも、click を受けたら必ず軽く沈ませる。
    * 同じスタンプの連打時は進行中の動きを止め、先頭から再生する。
+   * あわせて、押したスタンプの小さな分身を上へ飛ばす（連打したら押した数だけ飛ぶ）。
+   * 動きを減らす設定の人には、どちらも出さない
    */
   const handleStampClick = (
     event: React.MouseEvent<HTMLButtonElement>,
@@ -120,6 +183,12 @@ export function StampPalette({
           pressAnimationsRef.current.delete(stamp.id);
         }
       };
+
+      flyingRef.current.add(
+        launchFlyingStamp(event.currentTarget, stamp, (fly) =>
+          flyingRef.current.delete(fly)
+        )
+      );
     }
     onSelect(stamp);
   };

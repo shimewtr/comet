@@ -2,8 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import EmojiPicker, {
   Categories,
   type EmojiClickData,
+  type PickerProps,
 } from 'emoji-picker-react';
 import type { Stamp } from '@comet/shared';
+import {
+  STAMP_SEARCH_PLACEHOLDER,
+  loadPickerEmojiData,
+} from '../../../stamp-search';
 import { CATEGORY_ICONS, SEARCH_TAB_ICON_CLASS } from './categoryIcons';
 
 interface UnifiedPickerProps {
@@ -80,6 +85,24 @@ export default function UnifiedPicker({
   // 先頭タブ（検索タブ）を選択中か。ライブラリの epr-active はスクロール位置で決まり、
   // 「よく使う」が空のときは検索タブに付かないため、こちらで別に管理する
   const [isSearchTab, setIsSearchTab] = useState(initialSearchTab);
+  // 常時表示の検索と同じ言葉（日本語名・英語名・よみ）で探せる絵文字データ。読み込むまではピッカーを出さない
+  const [emojiData, setEmojiData] = useState<PickerProps['emojiData']>();
+
+  useEffect(() => {
+    let cancelled = false;
+    loadPickerEmojiData()
+      .then((data) => {
+        // 中身は同梱の日本語データそのもの（名前を足しただけ）なので、ピッカーの型に読み替える
+        if (!cancelled)
+          setEmojiData(data as unknown as PickerProps['emojiData']);
+      })
+      .catch((error: unknown) => {
+        console.error('Failed to load emoji data:', error);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const customEmojis = [
     ...customStamps.map((stamp) => ({
@@ -123,11 +146,15 @@ export default function UnifiedPicker({
 
   // 検索タブを開いたら、表示された検索欄にそのままフォーカスする
   useEffect(() => {
-    if (!isSearchTab) return;
+    if (!isSearchTab || !emojiData) return;
     wrapperRef.current
       ?.querySelector<HTMLInputElement>('.epr-search-container input')
       ?.focus();
-  }, [isSearchTab]);
+  }, [isSearchTab, emojiData]);
+
+  if (!emojiData) {
+    return <div className="emoji-picker-loading">読み込み中...</div>;
+  }
 
   return (
     <div
@@ -137,13 +164,14 @@ export default function UnifiedPicker({
     >
       <EmojiPicker
         onEmojiClick={handleEmojiClick}
+        emojiData={emojiData}
         customEmojis={customEmojis}
         categories={CATEGORIES}
         categoryIcons={CATEGORY_ICONS}
         width="100%"
         // 高さは style.scss の --stamp-picker-height で決める（モバイル幅では低くする）
         height="var(--stamp-picker-height)"
-        searchPlaceHolder="スタンプを検索..."
+        searchPlaceHolder={STAMP_SEARCH_PLACEHOLDER}
         previewConfig={{ showPreview: false }}
         autoFocusSearch={false}
         skinTonesDisabled

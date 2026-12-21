@@ -61,3 +61,26 @@ export function clearCommentStyleSettings(): void {
     // Storage が使えない環境では何もしない。
   }
 }
+
+const PREVIEW_STORAGE_KEY = 'comet_comment_preview_visible';
+
+/** プレビューを出すかどうか。保存が無い・読めないときは表示する */
+export function loadPreviewVisible(): boolean {
+  try {
+    return window.localStorage.getItem(PREVIEW_STORAGE_KEY) !== 'false';
+  } catch {
+    return true;
+  }
+}
+
+export function savePreviewVisible(visible: boolean): void {
+  try {
+    if (visible) {
+      window.localStorage.removeItem(PREVIEW_STORAGE_KEY);
+    } else {
+      window.localStorage.setItem(PREVIEW_STORAGE_KEY, 'false');
+    }
+  } catch {
+    // Storage が使えなくてもプレビューの切り替えは続ける。
+  }
+}

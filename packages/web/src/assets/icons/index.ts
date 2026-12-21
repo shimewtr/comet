@@ -8,3 +8,5 @@ export { SpeedIcon } from './SpeedIcon';
 export { SparklesIcon } from './SparklesIcon';
 export { BoltIcon } from './BoltIcon';
 export { ClearFormatIcon } from './ClearFormatIcon';
+export { EyeIcon } from './EyeIcon';
+export { SearchIcon } from './SearchIcon';

@@ -49,12 +49,14 @@ describe('StampPalette send feedback', () => {
       'matchMedia',
       vi.fn(() => ({ matches: false }) as MediaQueryList)
     );
-    const first = animationStub();
-    const second = animationStub();
+    const animations: Animation[] = [];
     const animate = vi
       .fn<typeof HTMLElement.prototype.animate>()
-      .mockReturnValueOnce(first)
-      .mockReturnValueOnce(second);
+      .mockImplementation(() => {
+        const animation = animationStub();
+        animations.push(animation);
+        return animation;
+      });
     Object.defineProperty(HTMLElement.prototype, 'animate', {
       configurable: true,
       value: animate,
@@ -64,17 +66,55 @@ describe('StampPalette send feedback', () => {
     fireEvent.click(button);
     fireEvent.click(button);
 
-    expect(animate).toHaveBeenCalledTimes(2);
-    expect(animate).toHaveBeenLastCalledWith(
+    const pressCalls = animate.mock.calls
+      .map((call, index) => ({ call, index }))
+      .filter(
+        ({ call }) =>
+          call[1] && (call[1] as KeyframeAnimationOptions).duration === 180
+      );
+    expect(pressCalls).toHaveLength(2);
+    expect(pressCalls[1].call).toEqual([
       [
         { transform: 'scale(1)' },
         { transform: 'scale(0.9)', offset: 0.45 },
         { transform: 'scale(1)' },
       ],
-      { duration: 180, easing: 'ease-out' }
-    );
-    expect(first.cancel).toHaveBeenCalledOnce();
+      { duration: 180, easing: 'ease-out' },
+    ]);
+    // 2 回目の押下で、1 回目の沈み込みを止めて先頭から再生する
+    expect(animations[pressCalls[0].index].cancel).toHaveBeenCalledOnce();
     expect(onSelect).toHaveBeenCalledTimes(2);
+  });
+
+  it('launches a mini copy of the stamp that flies up and is removed afterwards', () => {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn(() => ({ matches: false }) as MediaQueryList)
+    );
+    const animations: Animation[] = [];
+    Object.defineProperty(HTMLElement.prototype, 'animate', {
+      configurable: true,
+      value: vi.fn(() => {
+        const animation = animationStub();
+        animations.push(animation);
+        return animation;
+      }),
+    });
+    const { button } = renderPalette();
+
+    fireEvent.click(button);
+    fireEvent.click(button);
+
+    const flies = document.querySelectorAll('.stamp-fly');
+    expect(flies).toHaveLength(2);
+    expect(flies[0].textContent).toBe('👏');
+    expect(flies[0].getAttribute('aria-hidden')).toBe('true');
+
+    // 浮かび上がりが終わったら分身を消す
+    animations.forEach((animation) =>
+      (animation.onfinish as (() => void) | null)?.()
+    );
+    expect(document.querySelectorAll('.stamp-fly')).toHaveLength(0);
   });
 
   it('sends without animation when reduced motion is requested', () => {
