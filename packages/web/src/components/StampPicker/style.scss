@@ -248,6 +248,11 @@
 
   .stamp-browser-section {
     padding-bottom: $space-sm;
+
+    // 見出しのない先頭の共通のスタンプは、見出しの上の余白と同じだけ空ける
+    &.no-heading {
+      padding-top: $space-sm;
+    }
   }
 
   // 見出しはスクロールしても上に残す

@@ -50,12 +50,15 @@ describe('StampPicker search', () => {
     expect(screen.getByRole('button', { name: '👏 を送る' })).toBeTruthy();
   });
 
-  it('lists the shared stamps first and then the custom stamps', () => {
+  it('lists the shared stamps first without a heading, then the custom stamps', () => {
     renderPicker();
+    expect(screen.getAllByRole('heading').map((h) => h.textContent)).toEqual([
+      'カスタム',
+    ]);
     const tabs = screen
       .getAllByRole('tab')
       .map((tab) => tab.getAttribute('aria-label'));
-    expect(tabs).toEqual(['よく使う', 'カスタム']);
+    expect(tabs).toEqual(['共通のスタンプ', 'カスタム']);
     const custom = screen.getByRole('region', { name: 'カスタム' });
     expect(
       within(custom).getByRole('button', { name: 'はくしゅ_ねこ を送る' })
@@ -86,9 +89,9 @@ describe('StampPicker search', () => {
     fireEvent.keyDown(input, { key: 'Escape' });
 
     expect((input as HTMLInputElement).value).toBe('');
-    const frequent = screen.getByRole('region', { name: 'よく使う' });
+    const shared = screen.getByRole('region', { name: '共通のスタンプ' });
     expect(
-      within(frequent).getAllByRole('button', { name: / を送る$/ })
+      within(shared).getAllByRole('button', { name: / を送る$/ })
     ).toHaveLength(40);
   });
 

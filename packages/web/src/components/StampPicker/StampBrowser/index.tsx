@@ -15,11 +15,14 @@ interface Section {
   label: string;
   icon: string;
   stamps: readonly Stamp[];
+  /** 見出しを出さない（先頭の共通のスタンプ。名前はタブと読み上げにだけ使う） */
+  hideHeading?: boolean;
 }
 
 /**
  * 絵文字ピッカー風の一覧。上に種類のタブ、下に高さを決めたスクロール領域を置き、
- * 「よく使う（共通の 40 個）→ カスタム → すべての絵文字（種類ごと）」を見出し付きで続けて並べる。
+ * 「共通の 40 個 → カスタム → すべての絵文字（種類ごと）」を続けて並べる。
+ * 先頭の共通の 40 個は見出しなしで出し、カスタムと絵文字の種類には見出しを付ける。
  * 下の端は薄くぼかして、続きがあることを見せる
  */
 export function StampBrowser({
@@ -29,7 +32,7 @@ export function StampBrowser({
   onSelect,
 }: StampBrowserProps) {
   const [categories, setCategories] = useState<EmojiCategory[]>([]);
-  const [activeKey, setActiveKey] = useState('frequent');
+  const [activeKey, setActiveKey] = useState('shared');
   const scrollRef = useRef<HTMLDivElement>(null);
   const sectionRefs = useRef(new Map<string, HTMLElement>());
 
@@ -52,7 +55,13 @@ export function StampBrowser({
   }, []);
 
   const sections: Section[] = [
-    { key: 'frequent', label: 'よく使う', icon: '⭐', stamps: defaults },
+    {
+      key: 'shared',
+      label: '共通のスタンプ',
+      icon: '⭐',
+      stamps: defaults,
+      hideHeading: true,
+    },
     ...(customStamps.length > 0
       ? [{ key: 'custom', label: 'カスタム', icon: '🖼️', stamps: customStamps }]
       : []),
@@ -64,7 +73,7 @@ export function StampBrowser({
     const container = scrollRef.current;
     if (!container) return;
     const top = container.scrollTop + 8;
-    let current = sections[0]?.key ?? 'frequent';
+    let current = sections[0]?.key ?? 'shared';
     for (const section of sections) {
       const el = sectionRefs.current.get(section.key);
       // スクロール領域を position: relative にしているので、offsetTop は領域の上端からの距離になる
@@ -115,10 +124,16 @@ export function StampBrowser({
               if (el) sectionRefs.current.set(section.key, el);
               else sectionRefs.current.delete(section.key);
             }}
-            className="stamp-browser-section"
+            className={
+              section.hideHeading
+                ? 'stamp-browser-section no-heading'
+                : 'stamp-browser-section'
+            }
             aria-label={section.label}
           >
-            <h4 className="stamp-browser-heading">{section.label}</h4>
+            {!section.hideHeading && (
+              <h4 className="stamp-browser-heading">{section.label}</h4>
+            )}
             <StampGrid
               stamps={section.stamps}
               disabled={disabled}
