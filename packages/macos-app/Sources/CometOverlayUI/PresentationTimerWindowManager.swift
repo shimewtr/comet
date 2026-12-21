@@ -25,6 +25,17 @@ enum PresentationTimerWindowMetrics {
     )
   }
 
+  /// The card is pinned to the top center of the window, inside the transparent glow inset.
+  /// Hover is judged against this frame so the invisible inset does not keep the panel expanded.
+  static func cardFrame(inWindowFrame windowFrame: NSRect, cardSize: NSSize) -> NSRect {
+    NSRect(
+      x: windowFrame.midX - cardSize.width / 2,
+      y: windowFrame.maxY - effectInset - cardSize.height,
+      width: cardSize.width,
+      height: cardSize.height
+    )
+  }
+
   static func resizedFrame(
     from frame: NSRect,
     to size: NSSize,
@@ -215,14 +226,14 @@ public final class PresentationTimerWindowManager: NSObject {
     }
 
     // Resizing a borderless panel can briefly emit hover=false even though the pointer is still
-    // inside the expanded frame. Keep it expanded for a short grace period, then wait until the
-    // pointer has actually left the panel before collapsing.
+    // inside the expanded card. Keep it expanded for a short grace period, then wait until the
+    // pointer has actually left the card before collapsing.
     model.collapseTask = Task { @MainActor [weak self, weak window, weak model] in
       do {
-        try await Task.sleep(for: .milliseconds(700))
+        try await Task.sleep(for: .milliseconds(200))
         guard let self, let window, let model else { return }
-        while window.frame.contains(NSEvent.mouseLocation) {
-          try await Task.sleep(for: .milliseconds(150))
+        while self.cardFrame(of: window, model: model).contains(NSEvent.mouseLocation) {
+          try await Task.sleep(for: .milliseconds(80))
         }
         guard !Task.isCancelled else { return }
         model.expansionTask?.cancel()
@@ -240,6 +251,16 @@ public final class PresentationTimerWindowManager: NSObject {
         return
       }
     }
+  }
+
+  private func cardFrame(of window: NSWindow, model: PresentationTimerViewModel) -> NSRect {
+    PresentationTimerWindowMetrics.cardFrame(
+      inWindowFrame: window.frame,
+      cardSize: PresentationTimerWindowMetrics.cardSize(
+        for: model.snapshot,
+        isHovered: model.isHovered
+      )
+    )
   }
 
   private func resizeWindow(
@@ -286,6 +307,9 @@ private struct PresentationTimerView: View {
               lineWidth: 2
             )
         }
+        // Track hover on the card itself; the surrounding inset only exists for the glow.
+        .contentShape(RoundedRectangle(cornerRadius: cornerRadius))
+        .onHover(perform: onHover)
         .shadow(
           color: glowColor.opacity(glowOpacity(at: context.date)),
           radius: glowRadius(at: context.date)
@@ -293,8 +317,6 @@ private struct PresentationTimerView: View {
         .scaleEffect(pulseScale(at: context.date))
         .padding(PresentationTimerWindowMetrics.effectInset)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .contentShape(Rectangle())
-        .onHover(perform: onHover)
     }
   }
 
