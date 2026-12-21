@@ -71,8 +71,8 @@ describe('stamp-palette', () => {
     expect(loadStampPalette()).toEqual(overRecommended);
   });
 
-  it('uses 40 entries for both the default palette and the recommended limit', () => {
-    expect(MAX_PALETTE_SIZE).toBe(40);
+  it('starts with 40 entries and leaves room to add up to 52', () => {
+    expect(MAX_PALETTE_SIZE).toBe(52);
     expect(DEFAULT_PALETTE_SIZE).toBe(40);
     expect(DEFAULT_EMOJI_ENTRIES).toHaveLength(40);
     expect(new Set(DEFAULT_EMOJI_ENTRIES.map((entry) => entry.id)).size).toBe(

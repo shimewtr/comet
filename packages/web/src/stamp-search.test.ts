@@ -3,6 +3,7 @@ import type { Stamp } from '@comet/shared';
 import {
   SEARCH_RESULT_LIMIT,
   buildEmojiSearchIndex,
+  buildPickerEmojiData,
   loadEmojiSearchIndex,
   normalizeKeyword,
   searchStamps,
@@ -42,6 +43,38 @@ describe('buildEmojiSearchIndex', () => {
       expect.arrayContaining(['拍手', 'ぱちぱち', 'はくしゅ'])
     );
     expect(index.some((entry) => entry.unified === 'ignored')).toBe(false);
+  });
+});
+
+describe('buildPickerEmojiData', () => {
+  it('adds English names, hiragana forms and readings before the Japanese names', () => {
+    const ja = {
+      categories: { smileys_people: { name: '人体' } },
+      emojis: {
+        smileys_people: [
+          { u: '1f44f', n: ['手', '拍手'], a: '0.6' },
+          { u: '1f64c', n: ['バンザイ'], a: '0.6' },
+        ],
+      },
+    };
+    const en = {
+      emojis: {
+        smileys_people: [
+          { u: '1f44f', n: ['clapping hands', 'clap'] },
+          { u: '1f64c', n: ['raised hands'] },
+        ],
+      },
+    };
+    const data = buildPickerEmojiData(ja, en);
+    const [clap, banzai] = data.emojis.smileys_people;
+    expect(clap.n).toEqual(
+      expect.arrayContaining(['clap', 'はくしゅ', '手', '拍手'])
+    );
+    // ピッカーは名前の最後を表示名に使うので、元の日本語名を最後に残す
+    expect(clap.n.at(-1)).toBe('拍手');
+    expect(clap.a).toBe('0.6');
+    expect(banzai.n).toEqual(expect.arrayContaining(['ばんざい', 'バンザイ']));
+    expect(data.categories).toBe(ja.categories);
   });
 });
 

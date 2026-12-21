@@ -3,10 +3,10 @@ import type { Stamp } from '@comet/shared';
 const STORAGE_KEY = 'comet_stamp_palette';
 
 /**
- * パレットの推奨上限。初期パレットと同じ 40 個で、デスクトップ（1 行 13 個）なら 4 行に収まる。
+ * パレットの推奨上限。デスクトップ（1 行 13 個）で 4 行に収まる 52 個にし、初期パレット（40 個）に 12 個まで足せる。
  * これを超えても追加はできるが、超えた分は編集中に赤く示して減らすよう促す
  */
-export const MAX_PALETTE_SIZE = 40;
+export const MAX_PALETTE_SIZE = 52;
 
 /** 初期パレットの個数。OS の絵文字 28 個と、カスタムスタンプ 12 個にする */
 export const DEFAULT_PALETTE_SIZE = 40;

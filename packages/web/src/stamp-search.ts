@@ -1,6 +1,9 @@
 import type { Stamp } from '@comet/shared';
 import { resolvePaletteEntry, type PaletteEntry } from './stamp-palette';
 
+/** 検索欄の案内。常時表示の検索欄とパレット編集ダイアログの検索欄でそろえる */
+export const STAMP_SEARCH_PLACEHOLDER = 'スタンプを検索（はくしゅ、clap など）';
+
 /** 検索結果に出す最大の件数。初期パレットと同じ 40 個までにして、スクロールさせない */
 export const SEARCH_RESULT_LIMIT = 40;
 
@@ -67,38 +70,98 @@ function emojiFromUnified(unified: string): string {
   );
 }
 
-/** emoji-picker-react に同梱の言語別の絵文字データ（JSON）のうち、検索に使う部分 */
+/** emoji-picker-react に同梱の言語別の絵文字データ（JSON）。検索に使うのは名前（n）だけ */
 interface EmojiDataFile {
-  emojis: Record<string, { u: string; n: string[] }[]>;
+  categories?: Record<string, unknown>;
+  emojis: Record<string, { u: string; n: string[]; [key: string]: unknown }[]>;
 }
 
+let dataFilesPromise: Promise<[EmojiDataFile, EmojiDataFile]> | null = null;
 let indexPromise: Promise<EmojiSearchEntry[]> | null = null;
+let pickerDataPromise: Promise<EmojiDataFile> | null = null;
 
 /**
- * すべての絵文字の検索用データを読み込む（日本語名・英語名・よみ）。
- * 400KB ほどあるので、検索欄に触れたときに初めて読み込み、以降は同じ結果を使い回す
+ * 日本語と英語の絵文字データを読み込む。400KB ほどあるので、使うときに初めて読み込み、以降は使い回す。
+ * パッケージは .ts のソースも同梱していて、そのまま解決すると型の検査で落ちるため JSON を直接読む。
+ * JSON から推論される型は大きすぎるので、使う部分の形に読み替える
  */
-export function loadEmojiSearchIndex(): Promise<EmojiSearchEntry[]> {
-  if (!indexPromise) {
-    indexPromise = Promise.all([
+function loadEmojiDataFiles(): Promise<[EmojiDataFile, EmojiDataFile]> {
+  if (!dataFilesPromise) {
+    dataFilesPromise = Promise.all([
       import('emoji-picker-react/dist/data/emojis-ja.json'),
       import('emoji-picker-react/dist/data/emojis-en.json'),
     ])
-      // パッケージは .ts のソースも同梱していて、そのまま解決すると型の検査で落ちるため JSON を直接読む。
-      // JSON から推論される型は大きすぎるので、使う部分の形に読み替える
-      .then(([ja, en]) =>
-        buildEmojiSearchIndex(
-          ja.default as unknown as EmojiDataFile,
-          en.default as unknown as EmojiDataFile
-        )
+      .then(
+        ([ja, en]) =>
+          [
+            ja.default as unknown as EmojiDataFile,
+            en.default as unknown as EmojiDataFile,
+          ] as [EmojiDataFile, EmojiDataFile]
       )
       .catch((error: unknown) => {
-        // 読み込みに失敗したら次の入力で読み直せるようにする
+        // 読み込みに失敗したら次に使うときに読み直せるようにする
+        dataFilesPromise = null;
+        throw error;
+      });
+  }
+  return dataFilesPromise;
+}
+
+/**
+ * すべての絵文字の検索用データ（日本語名・英語名・よみ）。検索欄に触れたときに初めて読み込む
+ */
+export function loadEmojiSearchIndex(): Promise<EmojiSearchEntry[]> {
+  if (!indexPromise) {
+    indexPromise = loadEmojiDataFiles()
+      .then(([ja, en]) => buildEmojiSearchIndex(ja, en))
+      .catch((error: unknown) => {
         indexPromise = null;
         throw error;
       });
   }
   return indexPromise;
+}
+
+/**
+ * パレット編集ダイアログのピッカー（emoji-picker-react）に渡す絵文字データ。
+ * ピッカーの検索は「名前に入力した文字を含むか」で探すので、日本語データの名前に、
+ * 常時表示の検索と同じ言葉（英語名・ひらがなにそろえた名前・よみ）を足して、どちらの検索でも同じものが見つかるようにする
+ */
+export function loadPickerEmojiData(): Promise<EmojiDataFile> {
+  if (!pickerDataPromise) {
+    pickerDataPromise = loadEmojiDataFiles()
+      .then(([ja, en]) => buildPickerEmojiData(ja, en))
+      .catch((error: unknown) => {
+        pickerDataPromise = null;
+        throw error;
+      });
+  }
+  return pickerDataPromise;
+}
+
+export function buildPickerEmojiData(
+  ja: EmojiDataFile,
+  en: EmojiDataFile
+): EmojiDataFile {
+  const keywordsByUnified = new Map(
+    buildEmojiSearchIndex(ja, en).map((entry) => [
+      entry.unified,
+      entry.keywords,
+    ])
+  );
+  const emojis = Object.fromEntries(
+    Object.entries(ja.emojis).map(([category, list]) => [
+      category,
+      list.map((emoji) => {
+        const extra = (keywordsByUnified.get(emoji.u) ?? []).filter(
+          (keyword) => !emoji.n.includes(keyword)
+        );
+        // ピッカーは名前の最後を表示名に使うので、足す言葉は先頭に置く
+        return { ...emoji, n: [...extra, ...emoji.n] };
+      }),
+    ])
+  );
+  return { ...ja, emojis };
 }
 
 export function buildEmojiSearchIndex(

@@ -19,18 +19,18 @@ const cat: Stamp = {
 
 function renderPicker() {
   const onSelectStamp = vi.fn();
-  const onOpenStampManager = vi.fn();
+  const onAddCustomStamp = vi.fn();
   render(
     <StampPicker
       customStamps={[cat]}
       onSelectStamp={onSelectStamp}
-      onOpenStampManager={onOpenStampManager}
+      onAddCustomStamp={onAddCustomStamp}
     />
   );
   return {
     input: screen.getByRole('searchbox', { name: 'スタンプを検索' }),
     onSelectStamp,
-    onOpenStampManager,
+    onAddCustomStamp,
   };
 }
 
@@ -72,15 +72,16 @@ describe('StampPicker search', () => {
   });
 
   it('offers adding a stamp when nothing matches', () => {
-    const { input, onOpenStampManager } = renderPicker();
+    const { input, onAddCustomStamp } = renderPicker();
     fireEvent.change(input, { target: { value: 'うさぎ' } });
 
     expect(
       screen.getByText('「うさぎ」に合うスタンプはありません')
     ).toBeTruthy();
     fireEvent.click(
-      screen.getByRole('button', { name: '＋ 画像からスタンプを追加' })
+      screen.getByRole('button', { name: '＋ カスタムスタンプを追加' })
     );
-    expect(onOpenStampManager).toHaveBeenCalledOnce();
+    // 検索した言葉を、追加するスタンプの名前の候補として渡す
+    expect(onAddCustomStamp).toHaveBeenCalledWith('うさぎ');
   });
 });

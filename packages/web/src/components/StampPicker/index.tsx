@@ -13,6 +13,7 @@ import {
   type PaletteEntry,
 } from '../../stamp-palette';
 import {
+  STAMP_SEARCH_PLACEHOLDER,
   loadEmojiSearchIndex,
   paletteEntriesFromStamps,
   searchStamps,
@@ -24,8 +25,8 @@ interface StampPickerProps {
   /** サーバに登録済みのカスタムスタンプ。取得と管理は App 側（useCustomStamps）で行う */
   customStamps: Stamp[];
   onSelectStamp: (stamp: Stamp) => void;
-  /** 検索で見つからなかったときの「スタンプを追加」から、カスタムスタンプの管理を開く */
-  onOpenStampManager?: () => void;
+  /** 検索で見つからなかったときの「カスタムスタンプを追加」。検索した言葉を名前の候補として渡す */
+  onAddCustomStamp?: (name: string) => void;
   disabled?: boolean;
 }
 
@@ -36,7 +37,7 @@ interface StampPickerProps {
 export function StampPicker({
   customStamps,
   onSelectStamp,
-  onOpenStampManager,
+  onAddCustomStamp,
   disabled = false,
 }: StampPickerProps) {
   // 保存したパレット。null のあいだは初期パレットを出す（カスタムスタンプの読み込みや追加に合わせて変わる）
@@ -111,7 +112,7 @@ export function StampPicker({
             }}
             onFocus={loadIndex}
             onKeyDown={handleSearchKeyDown}
-            placeholder="スタンプを検索（はくしゅ、clap、すごい…）"
+            placeholder={STAMP_SEARCH_PLACEHOLDER}
             aria-label="スタンプを検索"
             enterKeyHint="send"
           />
@@ -156,7 +157,7 @@ export function StampPicker({
         ) : results.length > 0 ? (
           <div className="stamp-search-results" aria-live="polite">
             <p className="stamp-search-summary">
-              「{query.trim()}」の検索結果 {results.length} 件
+              「{query.trim()}」の検索結果 {results.length}件
             </p>
             <StampPalette
               entries={paletteEntriesFromStamps(results)}
@@ -173,13 +174,13 @@ export function StampPicker({
         ) : (
           <div className="stamp-search-empty" aria-live="polite">
             <p>「{query.trim()}」に合うスタンプはありません</p>
-            {onOpenStampManager && (
+            {onAddCustomStamp && (
               <button
                 type="button"
                 className="stamp-search-add"
-                onClick={onOpenStampManager}
+                onClick={() => onAddCustomStamp(query.trim())}
               >
-                ＋ 画像からスタンプを追加
+                ＋ カスタムスタンプを追加
               </button>
             )}
           </div>
