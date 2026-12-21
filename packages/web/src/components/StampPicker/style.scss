@@ -197,6 +197,9 @@
 .stamp-picker {
   // タブのアイコンの一辺。emoji-picker-react の標準（--epr-category-navigation-button-size）と同じ
   $stamp-tab-icon-size: 30px;
+  // 標準のアイコン画像の線の色（通常・選択中）
+  $stamp-tab-icon-color: #868686;
+  $stamp-tab-icon-active-color: #3371b7;
 
   .stamp-browser {
     overflow: hidden;
@@ -235,6 +238,10 @@
       .stamp-browser-tab-icon {
         background-position-y: -$stamp-tab-icon-size;
       }
+
+      .stamp-browser-tab-star {
+        color: $stamp-tab-icon-active-color;
+      }
     }
 
     &:focus-visible {
@@ -258,6 +265,12 @@
       0;
     background-size: ($stamp-tab-icon-size * 10) auto;
     background-repeat: no-repeat;
+  }
+
+  // 星は標準の画像にないので SVG で描き、標準のアイコンと同じ色を付ける
+  .stamp-browser-tab-star {
+    background-image: none;
+    color: $stamp-tab-icon-color;
   }
 
   // 高さは 4 行半ほど。最後の行が途中で切れて、下に続きがあると分かるようにする
