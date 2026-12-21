@@ -9,7 +9,7 @@ enum PresentationTimerWindowMetrics {
   static let maximumGlowRadius: CGFloat = 19
   static let compactSize = NSSize(width: 222, height: 118)
   static let prominentSize = NSSize(width: 302, height: 174)
-  static let expandedSize = NSSize(width: 382, height: 256)
+  static let expandedSize = NSSize(width: 382, height: 288)
 
   static func size(for snapshot: PresentationTimerSnapshot, isHovered: Bool) -> NSSize {
     if isHovered { return expandedSize }
@@ -60,12 +60,14 @@ enum PresentationTimerWindowMetrics {
 private final class PresentationTimerViewModel: ObservableObject {
   @Published var snapshot: PresentationTimerSnapshot
   @Published var isHovered = false
+  @Published var opacity: Double
   var isPointerInside = false
   var expansionTask: Task<Void, Never>?
   var collapseTask: Task<Void, Never>?
 
-  init(snapshot: PresentationTimerSnapshot) {
+  init(snapshot: PresentationTimerSnapshot, opacity: Double) {
     self.snapshot = snapshot
+    self.opacity = opacity
   }
 
   deinit {
@@ -90,6 +92,7 @@ public final class PresentationTimerWindowManager: NSObject {
   public var onPause: (() -> Void)?
   public var onStop: (() -> Void)?
   public var onAdjust: ((Int) -> Void)?
+  public var onOpacityChange: ((Double) -> Void)?
 
   private var timers: [CGDirectDisplayID: ScreenTimer] = [:]
   private var hoverTrackingTask: Task<Void, Never>?
@@ -99,6 +102,7 @@ public final class PresentationTimerWindowManager: NSObject {
     remainingSeconds: PresentationTimer.defaultDurationSeconds,
     attention: .normal
   )
+  private var opacity: Double = 1
 
   public override init() {
     super.init()
@@ -117,7 +121,8 @@ public final class PresentationTimerWindowManager: NSObject {
   public func apply(
     isEnabled: Bool,
     selectedDisplayID: String?,
-    snapshot: PresentationTimerSnapshot
+    snapshot: PresentationTimerSnapshot,
+    opacity: Double = 1
   ) {
     let updatedConfiguration = Configuration(
       isEnabled: isEnabled,
@@ -126,12 +131,15 @@ public final class PresentationTimerWindowManager: NSObject {
     let needsWindowRefresh = updatedConfiguration != configuration
     configuration = updatedConfiguration
     self.snapshot = snapshot
+    self.opacity = opacity
 
     if needsWindowRefresh {
       refreshWindows()
     } else {
       for timer in timers.values {
         timer.model.snapshot = snapshot
+        // The snapshot arrives several times a second; republish the opacity only when it changes.
+        if timer.model.opacity != opacity { timer.model.opacity = opacity }
         resizeWindow(timer.window, for: timer.model)
       }
     }
@@ -198,7 +206,7 @@ public final class PresentationTimerWindowManager: NSObject {
   }
 
   private func makeTimer(on screen: NSScreen) -> ScreenTimer {
-    let model = PresentationTimerViewModel(snapshot: snapshot)
+    let model = PresentationTimerViewModel(snapshot: snapshot, opacity: opacity)
     let size = PresentationTimerWindowMetrics.size(for: snapshot, isHovered: false)
     let origin = NSPoint(
       x: screen.frame.midX - size.width / 2,
@@ -219,7 +227,8 @@ public final class PresentationTimerWindowManager: NSObject {
         onStart: { [weak self] in self?.onStart?() },
         onPause: { [weak self] in self?.onPause?() },
         onStop: { [weak self] in self?.onStop?() },
-        onAdjust: { [weak self] seconds in self?.onAdjust?(seconds) }
+        onAdjust: { [weak self] seconds in self?.onAdjust?(seconds) },
+        onOpacityChange: { [weak self] opacity in self?.onOpacityChange?(opacity) }
       )
     )
     window.setFrameOrigin(origin)
@@ -321,6 +330,8 @@ private struct PresentationTimerView: View {
   let onPause: () -> Void
   let onStop: () -> Void
   let onAdjust: (Int) -> Void
+  let onOpacityChange: (Double) -> Void
+  @State private var isAdjustingOpacity = false
 
   var body: some View {
     TimelineView(.animation(minimumInterval: 0.1, paused: model.snapshot.attention == .normal)) {
@@ -342,9 +353,17 @@ private struct PresentationTimerView: View {
           radius: glowRadius(at: context.date)
         )
         .scaleEffect(pulseScale(at: context.date))
+        .opacity(displayedOpacity)
+        .animation(.easeOut(duration: 0.15), value: isAdjustingOpacity)
         .padding(PresentationTimerWindowMetrics.effectInset)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
+  }
+
+  /// The controls must stay readable however faint the timer is, so the expanded panel is shown
+  /// fully opaque. While the slider is being dragged the chosen opacity is previewed instead.
+  private var displayedOpacity: Double {
+    model.isHovered && !isAdjustingOpacity ? 1 : model.opacity
   }
 
   private var cardSize: NSSize {
@@ -458,9 +477,37 @@ private struct PresentationTimerView: View {
         adjustmentButton(systemImage: "plus", value: "10秒", seconds: 10)
         adjustmentButton(systemImage: "plus", value: "1分", seconds: 60)
       }
+      opacitySlider
     }
     .padding(.horizontal, 16)
     .padding(.vertical, 12)
+  }
+
+  private var opacitySlider: some View {
+    HStack(spacing: 8) {
+      Image(systemName: "circle.lefthalf.filled")
+        .font(.system(size: 11, weight: .semibold))
+        .accessibilityHidden(true)
+      Slider(
+        value: Binding(
+          get: { model.opacity },
+          set: { opacity in
+            model.opacity = opacity
+            onOpacityChange(opacity)
+          }
+        ),
+        in: AppSettings.presentationTimerOpacityRange,
+        onEditingChanged: { isAdjustingOpacity = $0 }
+      )
+      .controlSize(.small)
+      .accessibilityLabel("タイマーの濃さ")
+      .help("タイマーの濃さ")
+      Text("\(Int((model.opacity * 100).rounded()))%")
+        .font(.caption2)
+        .monospacedDigit()
+        .frame(width: 34, alignment: .trailing)
+        .accessibilityHidden(true)
+    }
   }
 
   private var statusLabel: String {

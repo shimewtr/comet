@@ -74,6 +74,9 @@ final class AppModel: ObservableObject {
     presentationTimerPresenter.onAdjust = { [weak self] seconds in
       self?.adjustPresentationTimer(by: seconds)
     }
+    presentationTimerPresenter.onOpacityChange = { [weak self] opacity in
+      self?.settings.presentationTimerOpacity = opacity
+    }
     displays = overlayPresenter.availableDisplays
     applyAllSettings()
     observeEvents()

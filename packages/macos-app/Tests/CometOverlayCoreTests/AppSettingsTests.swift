@@ -100,6 +100,33 @@ func timerDurationIsClampedWhenSettingsAreCreatedOrDecoded() throws {
 }
 
 @Test
+func presentationTimerOpacityDefaultsToOpaqueAndStaysWithinTheSliderRange() throws {
+  #expect(AppSettings().presentationTimerOpacity == 1)
+  #expect(AppSettings(presentationTimerOpacity: 0).presentationTimerOpacity == 0.2)
+
+  var settings = AppSettings(presentationTimerOpacity: 0.5)
+  #expect(settings.presentationTimerOpacity == 0.5)
+  settings.presentationTimerOpacity = 9
+  #expect(settings.presentationTimerOpacity == 1)
+  settings.presentationTimerOpacity = .nan
+  #expect(settings.presentationTimerOpacity == 1)
+
+  let legacy = try JSONDecoder().decode(AppSettings.self, from: Data("{}".utf8))
+  #expect(legacy.presentationTimerOpacity == 1)
+  let faint = try JSONDecoder().decode(
+    AppSettings.self,
+    from: Data(#"{"presentationTimerOpacity":0.01}"#.utf8)
+  )
+  #expect(faint.presentationTimerOpacity == 0.2)
+
+  let restored = try JSONDecoder().decode(
+    AppSettings.self,
+    from: JSONEncoder().encode(AppSettings(presentationTimerOpacity: 0.45))
+  )
+  #expect(restored.presentationTimerOpacity == 0.45)
+}
+
+@Test
 func decodedDisplaySettingsAreClampedToSupportedRanges() throws {
   let data = Data(
     #"{"speedScale":9,"sizeScale":0,"commentOpacity":0,"stampOpacity":9,"displayArea":"topThird"}"#
