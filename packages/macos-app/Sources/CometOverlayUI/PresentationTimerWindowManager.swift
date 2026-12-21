@@ -280,6 +280,7 @@ private struct PresentationTimerView: View {
   let onStop: () -> Void
   let onAdjust: (Int) -> Void
   let onOpacityChange: (Double) -> Void
+  @State private var isAdjustingOpacity = false
 
   var body: some View {
     TimelineView(.animation(minimumInterval: 0.1, paused: model.snapshot.attention == .normal)) {
@@ -301,12 +302,19 @@ private struct PresentationTimerView: View {
           radius: glowRadius(at: context.date)
         )
         .scaleEffect(pulseScale(at: context.date))
-        .opacity(model.opacity)
+        .opacity(displayedOpacity)
+        .animation(.easeOut(duration: 0.15), value: isAdjustingOpacity)
         .padding(PresentationTimerWindowMetrics.effectInset)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .contentShape(Rectangle())
         .onHover(perform: onHover)
     }
+  }
+
+  /// The controls must stay readable however faint the timer is, so the expanded panel is shown
+  /// fully opaque. While the slider is being dragged the chosen opacity is previewed instead.
+  private var displayedOpacity: Double {
+    model.isHovered && !isAdjustingOpacity ? 1 : model.opacity
   }
 
   private var cardSize: NSSize {
@@ -439,7 +447,8 @@ private struct PresentationTimerView: View {
             onOpacityChange(opacity)
           }
         ),
-        in: AppSettings.presentationTimerOpacityRange
+        in: AppSettings.presentationTimerOpacityRange,
+        onEditingChanged: { isAdjustingOpacity = $0 }
       )
       .controlSize(.small)
       .accessibilityLabel("タイマーの濃さ")
