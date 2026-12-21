@@ -111,7 +111,8 @@ $app-header-height: 64px;
     }
   }
 
-  // 左ペイン：白い面。中身は読みやすい幅（800px）に収める
+  // 左ペイン：白い面。中身は読みやすい幅（800px）に収める。
+  // 1 列になる狭い画面では、ヘッダーと下の履歴にそろえて横幅いっぱいに使う
   .app-main {
     display: flex;
     flex: 1 1 auto;
@@ -129,6 +130,10 @@ $app-header-height: 64px;
     @media (max-width: $breakpoint-sm) {
       padding: $space-md;
       gap: $space-lg;
+
+      > * {
+        max-width: none;
+      }
     }
   }
 
