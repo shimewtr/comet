@@ -20,7 +20,7 @@ interface Section {
 
 /**
  * タブのアイコン。emoji-picker-react 標準のアイコン画像（横に 10 個並んだスプライト）の何列目を使うか。
- * 先頭のよく使うスタンプには、標準で先頭タブ（よく使う絵文字）に使われる時計のアイコンを当てる
+ * 先頭のよく使うスタンプは標準に合うアイコンがないので、同じ線の太さと色で描いた星（StarTabIcon）を使う
  */
 const TAB_ICON_COLUMN: Record<string, number> = {
   smileys_people: 0,
@@ -31,9 +31,25 @@ const TAB_ICON_COLUMN: Record<string, number> = {
   objects: 5,
   symbols: 6,
   flags: 7,
-  shared: 8,
   custom: 9,
 };
+
+/** 先頭のよく使うスタンプのタブに使う星。標準のアイコン（20px の枠に描いた線画）と大きさ・線の太さをそろえる */
+function StarTabIcon() {
+  return (
+    <svg
+      className="stamp-browser-tab-icon stamp-browser-tab-star"
+      viewBox="1.5 1.7 17 17"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.05"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M10 4.1l1.53 4.1 4.37.18-3.43 2.72 1.17 4.22L10 12.9l-3.64 2.42 1.17-4.22L4.1 8.38l4.37-.18z" />
+    </svg>
+  );
+}
 
 /**
  * 絵文字ピッカー風の一覧。上に種類のタブ、下に高さを決めたスクロール領域を置き、
@@ -123,15 +139,19 @@ export function StampBrowser({
             title={section.label}
             aria-label={section.label}
           >
-            <span
-              className="stamp-browser-tab-icon"
-              style={
-                {
-                  '--icon-column': TAB_ICON_COLUMN[section.key] ?? 0,
-                } as React.CSSProperties
-              }
-              aria-hidden="true"
-            />
+            {section.key === 'shared' ? (
+              <StarTabIcon />
+            ) : (
+              <span
+                className="stamp-browser-tab-icon"
+                style={
+                  {
+                    '--icon-column': TAB_ICON_COLUMN[section.key] ?? 0,
+                  } as React.CSSProperties
+                }
+                aria-hidden="true"
+              />
+            )}
           </button>
         ))}
       </div>
