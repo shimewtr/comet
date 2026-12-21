@@ -1,4 +1,4 @@
-/** プレビューの表示切り替え（目） */
+/** プレビューを表示しているとき（目） */
 export function EyeIcon({ className }: { className?: string }) {
   return (
     <svg

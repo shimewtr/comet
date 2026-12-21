@@ -9,3 +9,4 @@ export { BoltIcon } from './BoltIcon';
 export { ClearFormatIcon } from './ClearFormatIcon';
 export { EyeIcon } from './EyeIcon';
 export { SearchIcon } from './SearchIcon';
+export { EyeOffIcon } from './EyeOffIcon';

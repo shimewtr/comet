@@ -230,7 +230,8 @@ $breakpoint-xs: 400px;
 
   // 設定チップと盛り上げモードのトグル。丸いピル型で、押すと選択肢が下に開く
   .setting-chip,
-  .danmaku-chip {
+  .danmaku-chip,
+  .preview-chip {
     display: inline-flex;
     align-items: center;
     height: $button-height-sm;
@@ -315,44 +316,12 @@ $breakpoint-xs: 400px;
   }
 
   // 盛り上げモードはアイコンだけの丸ボタン
-  .danmaku-chip {
+  .danmaku-chip,
+  .preview-chip {
     justify-content: center;
     width: $button-height-sm;
     padding: 0;
     color: $color-text-muted;
-  }
-
-  // プレビューを隠すチェックボックス。リセットの手前（行の右側）に置き、チップより控えめな文字だけで見せる
-  .preview-toggle {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    height: $button-height-sm;
-    margin-left: auto;
-    padding: 0 $space-xs;
-    gap: $space-xs;
-    color: $color-text-secondary;
-    font-size: $font-sm;
-    white-space: nowrap;
-    cursor: pointer;
-
-    input {
-      width: 14px;
-      height: 14px;
-      margin: 0;
-      accent-color: $color-primary;
-      cursor: pointer;
-    }
-
-    &:has(input:focus-visible) {
-      border-radius: $radius-sm;
-      box-shadow: $shadow-focus;
-    }
-  }
-
-  // チェックボックスが右に寄せるので、リセットはそのすぐ隣に並べる
-  .preview-toggle + .composer-reset {
-    margin-left: 0;
   }
 
   // 下段: 入力欄と送信ボタンを同じ行に並べる。枠線は .comment-composer 側で描く。
@@ -448,7 +417,7 @@ $breakpoint-xs: 400px;
   @media (max-width: $breakpoint-sm) {
     .setting-chip,
     .danmaku-chip,
-    .preview-toggle,
+    .preview-chip,
     .composer-reset {
       height: $chip-height-compact;
       font-size: $font-xs;
@@ -470,6 +439,7 @@ $breakpoint-xs: 400px;
     }
 
     .danmaku-chip,
+    .preview-chip,
     .composer-reset {
       width: $chip-height-compact;
     }

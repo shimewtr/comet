@@ -17,6 +17,8 @@ import { SectionBase } from '../common/SectionBase';
 import {
   BoltIcon,
   ClearFormatIcon,
+  EyeIcon,
+  EyeOffIcon,
   SparklesIcon,
   SpeedIcon,
   TextSizeIcon,
@@ -298,15 +300,20 @@ export function CommentForm({ onSubmit, disabled = false }: CommentFormProps) {
               <BoltIcon />
             </button>
 
-            {/* プレビューは見たくない人だけ隠せるようにする（初期は表示）。選んだ状態はブラウザに残す */}
-            <label className="preview-toggle">
-              <input
-                type="checkbox"
-                checked={!isPreviewVisible}
-                onChange={(event) => setPreviewVisible(!event.target.checked)}
-              />
-              プレビューを隠す
-            </label>
+            {/* プレビューは見たくない人だけ隠せる（初期は表示）。アイコンは今の状態を表し、
+                表示中は目、隠している間は斜線入りの目。選んだ状態はブラウザに残す */}
+            <button
+              type="button"
+              className="preview-chip"
+              aria-label="プレビューを表示"
+              data-tooltip={
+                isPreviewVisible ? 'プレビューを隠す' : 'プレビューを表示'
+              }
+              aria-pressed={isPreviewVisible}
+              onClick={() => setPreviewVisible((current) => !current)}
+            >
+              {isPreviewVisible ? <EyeIcon /> : <EyeOffIcon />}
+            </button>
 
             {/* 職人設定をワンタッチで初期値に戻す */}
             <button
