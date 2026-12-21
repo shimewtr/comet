@@ -195,6 +195,9 @@
 
 // ---- 一覧表示（絵文字ピッカー風） ----
 .stamp-picker {
+  // タブのアイコンの一辺。emoji-picker-react の標準（--epr-category-navigation-button-size）と同じ
+  $stamp-tab-icon-size: 30px;
+
   .stamp-browser {
     overflow: hidden;
     border: $border-width-thin solid $color-border;
@@ -209,28 +212,52 @@
     background-color: $color-bg-light;
   }
 
+  // タブは emoji-picker-react の標準に合わせる。30px のアイコンを均等に並べ、
+  // 選択中とホバー中は青いアイコン（スプライトの 2 段目）に切り替える
   .stamp-browser-tab {
-    flex-shrink: 0;
-    width: 40px;
-    height: 36px;
+    display: flex;
+    flex: 1 0 auto;
+    align-items: center;
+    justify-content: center;
+    min-width: $stamp-tab-icon-size;
+    height: 40px;
     padding: 0;
     border: 0;
-    border-bottom: 2px solid transparent;
     background: transparent;
-    font-size: 18px;
     cursor: pointer;
-    filter: grayscale(0.6);
-    opacity: 0.55;
+    opacity: 0.6;
+    transition: opacity 0.2s ease-in-out;
 
-    &:hover {
-      opacity: 0.85;
-    }
-
+    &:hover,
     &[aria-selected='true'] {
-      border-bottom-color: $color-primary;
-      filter: none;
       opacity: 1;
+
+      .stamp-browser-tab-icon {
+        background-position-y: -$stamp-tab-icon-size;
+      }
     }
+
+    &:focus-visible {
+      outline: none;
+
+      .stamp-browser-tab-icon {
+        border-radius: 50%;
+        box-shadow: 0 0 0 2px $color-primary;
+      }
+    }
+  }
+
+  // スプライトは横 10 列・縦 4 段（通常・選択中・ダークの通常・ダークの選択中）
+  .stamp-browser-tab-icon {
+    width: $stamp-tab-icon-size;
+    height: $stamp-tab-icon-size;
+    background-image: url('../../assets/emoji-picker-category-icons.svg');
+    background-position: calc(
+        var(--icon-column, 0) * -1 * #{$stamp-tab-icon-size}
+      )
+      0;
+    background-size: ($stamp-tab-icon-size * 10) auto;
+    background-repeat: no-repeat;
   }
 
   // 高さは 4 行半ほど。最後の行が途中で切れて、下に続きがあると分かるようにする

@@ -13,11 +13,27 @@ interface StampBrowserProps {
 interface Section {
   key: string;
   label: string;
-  icon: string;
   stamps: readonly Stamp[];
   /** 見出しを出さない（先頭の共通のスタンプ。名前はタブと読み上げにだけ使う） */
   hideHeading?: boolean;
 }
+
+/**
+ * タブのアイコン。emoji-picker-react 標準のアイコン画像（横に 10 個並んだスプライト）の何列目を使うか。
+ * 先頭の共通のスタンプには、標準で先頭タブに使われる時計のアイコンを当てる
+ */
+const TAB_ICON_COLUMN: Record<string, number> = {
+  smileys_people: 0,
+  animals_nature: 1,
+  food_drink: 2,
+  travel_places: 3,
+  activities: 4,
+  objects: 5,
+  symbols: 6,
+  flags: 7,
+  shared: 8,
+  custom: 9,
+};
 
 /**
  * 絵文字ピッカー風の一覧。上に種類のタブ、下に高さを決めたスクロール領域を置き、
@@ -58,12 +74,11 @@ export function StampBrowser({
     {
       key: 'shared',
       label: '共通のスタンプ',
-      icon: '⭐',
       stamps: defaults,
       hideHeading: true,
     },
     ...(customStamps.length > 0
-      ? [{ key: 'custom', label: 'カスタム', icon: '🖼️', stamps: customStamps }]
+      ? [{ key: 'custom', label: 'カスタム', stamps: customStamps }]
       : []),
     ...categories,
   ];
@@ -108,7 +123,15 @@ export function StampBrowser({
             title={section.label}
             aria-label={section.label}
           >
-            <span aria-hidden="true">{section.icon}</span>
+            <span
+              className="stamp-browser-tab-icon"
+              style={
+                {
+                  '--icon-column': TAB_ICON_COLUMN[section.key] ?? 0,
+                } as React.CSSProperties
+              }
+              aria-hidden="true"
+            />
           </button>
         ))}
       </div>
