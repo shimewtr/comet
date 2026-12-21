@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Stamp } from '@comet/shared';
 import { useInMemoryLocalStorage } from '../../test-utils/local-storage';
@@ -44,6 +50,18 @@ describe('StampPicker search', () => {
     expect(screen.getByRole('button', { name: '👏 を送る' })).toBeTruthy();
   });
 
+  it('lists the shared stamps first and then the custom stamps', () => {
+    renderPicker();
+    const tabs = screen
+      .getAllByRole('tab')
+      .map((tab) => tab.getAttribute('aria-label'));
+    expect(tabs).toEqual(['よく使う', 'カスタム']);
+    const custom = screen.getByRole('region', { name: 'カスタム' });
+    expect(
+      within(custom).getByRole('button', { name: 'はくしゅ_ねこ を送る' })
+    ).toBeTruthy();
+  });
+
   it('replaces the default stamps with results and sends the first one on Enter', () => {
     const { input, onSelectStamp } = renderPicker();
 
@@ -68,9 +86,10 @@ describe('StampPicker search', () => {
     fireEvent.keyDown(input, { key: 'Escape' });
 
     expect((input as HTMLInputElement).value).toBe('');
-    expect(screen.getAllByRole('button', { name: / を送る$/ })).toHaveLength(
-      40
-    );
+    const frequent = screen.getByRole('region', { name: 'よく使う' });
+    expect(
+      within(frequent).getAllByRole('button', { name: / を送る$/ })
+    ).toHaveLength(40);
   });
 
   it('offers adding a stamp when nothing matches', () => {

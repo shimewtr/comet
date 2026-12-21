@@ -26,8 +26,8 @@ interface StampPickerProps {
 }
 
 /**
- * スタンプ欄。上に検索欄を常に出し、その下に全員共通のスタンプ 40 個を並べる。
- * 打つと 40 個の代わりに検索結果を並べる。並びを個人ごとに変える機能は持たない
+ * スタンプ欄。上に検索欄を常に出し、その下に絵文字ピッカー風の一覧（全員共通の 40 個 → カスタム → すべての絵文字）を並べる。
+ * 打つと一覧の代わりに検索結果を並べる。並びを個人ごとに変える機能は持たない
  */
 export function StampPicker({
   customStamps,
@@ -36,16 +36,6 @@ export function StampPicker({
   disabled = false,
 }: StampPickerProps) {
   const [query, setQuery] = useState('');
-  // 試作用の切り替え。画面右下のボタンで変え、ブラウザに残す
-  const [isBrowseLayout, setBrowseLayout] = useState(
-    () => window.localStorage.getItem('comet_proto_browse') !== 'off'
-  );
-  const toggleLayout = () => {
-    setBrowseLayout((current) => {
-      window.localStorage.setItem('comet_proto_browse', current ? 'off' : 'on');
-      return !current;
-    });
-  };
   // すべての絵文字の検索用データ。検索欄に触れたときに読み込み、それまでは並んでいるスタンプとカスタムだけから探す
   const [emojiIndex, setEmojiIndex] = useState<EmojiSearchEntry[] | null>(null);
   const defaults = useMemo(
@@ -53,11 +43,6 @@ export function StampPicker({
     [customStamps]
   );
   const isSearching = query.trim() !== '';
-  // 試作：未接続（disabled）のあいだも押した動きだけ見られるように、ボタンは押せるままにして送信はしない
-  const gridDisabled = false;
-  const handleGridSelect = (stamp: Stamp) => {
-    if (!disabled) onSelectStamp(stamp);
-  };
   const results = useMemo(
     () =>
       isSearching
@@ -141,21 +126,12 @@ export function StampPicker({
         </div>
 
         {!isSearching ? (
-          // 試作：一覧表示（絵文字ピッカー風）と、共通の 40 個だけの表示を切り替えて比べる
-          isBrowseLayout ? (
-            <StampBrowser
-              defaults={defaults}
-              customStamps={customStamps}
-              disabled={gridDisabled}
-              onSelect={handleGridSelect}
-            />
-          ) : (
-            <StampGrid
-              stamps={defaults}
-              disabled={gridDisabled}
-              onSelect={handleGridSelect}
-            />
-          )
+          <StampBrowser
+            defaults={defaults}
+            customStamps={customStamps}
+            disabled={disabled}
+            onSelect={onSelectStamp}
+          />
         ) : results.length > 0 ? (
           <div className="stamp-search-results" aria-live="polite">
             <p className="stamp-search-summary">
@@ -163,8 +139,8 @@ export function StampPicker({
             </p>
             <StampGrid
               stamps={results}
-              disabled={gridDisabled}
-              onSelect={handleGridSelect}
+              disabled={disabled}
+              onSelect={onSelectStamp}
             />
           </div>
         ) : (
@@ -182,17 +158,6 @@ export function StampPicker({
           </div>
         )}
       </div>
-      <button
-        type="button"
-        className="proto-layout-toggle"
-        onClick={toggleLayout}
-      >
-        試作：
-        {isBrowseLayout ? '一覧表示（絵文字ピッカー風）' : '共通の 40 個だけ'}
-        <span>
-          （押して切り替え・未接続でもスタンプを押した動きは見られます）
-        </span>
-      </button>
     </SectionBase>
   );
 }

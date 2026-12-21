@@ -193,7 +193,7 @@
   }
 }
 
-// ---- 試作：一覧表示（絵文字ピッカー風） ----
+// ---- 一覧表示（絵文字ピッカー風） ----
 .stamp-picker {
   .stamp-browser {
     overflow: hidden;
@@ -268,28 +268,6 @@
     padding: $space-md 0;
     color: $color-text-muted;
     font-size: $font-sm;
-  }
-
-  .proto-layout-toggle {
-    z-index: $z-modal;
-    position: fixed;
-    right: $space-md;
-    bottom: $space-md;
-    padding: $space-sm $space-md;
-    border: 0;
-    border-radius: 999px;
-    background-color: $color-text-primary;
-    box-shadow: $shadow-lg;
-    color: $color-bg-white;
-    font-weight: $font-semibold;
-    font-size: $font-sm;
-    cursor: pointer;
-
-    span {
-      margin-left: $space-xs;
-      font-weight: $font-normal;
-      opacity: 0.7;
-    }
   }
 }
 
