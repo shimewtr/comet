@@ -1,10 +1,10 @@
 import type { Stamp } from '@comet/shared';
-import { resolvePaletteEntry, type PaletteEntry } from './stamp-palette';
+import { emojiStamp } from './default-stamps';
 
-/** 検索欄の案内。常時表示の検索欄とパレット編集ダイアログの検索欄でそろえる */
+/** 検索欄の案内 */
 export const STAMP_SEARCH_PLACEHOLDER = 'スタンプを検索（はくしゅ、clap など）';
 
-/** 検索結果に出す最大の件数。初期パレットと同じ 40 個までにして、スクロールさせない */
+/** 検索結果に出す最大の件数。最初から並べるスタンプと同じ 40 個までにして、スクロールさせない */
 export const SEARCH_RESULT_LIMIT = 40;
 
 /** 絵文字 1 個ぶんの検索用データ。keywords は normalizeKeyword 済み */
@@ -15,7 +15,7 @@ export interface EmojiSearchEntry {
 }
 
 /**
- * 初期パレットの絵文字に足す「ひらがなのよみ」。
+ * 最初から並べる絵文字に足す「ひらがなのよみ」。
  * emoji-picker-react の日本語名は漢字やカタカナが多く（👏 は「拍手」）、
  * ひらがなで打つと引っかからないため、よく使うものだけ補う
  */
@@ -78,7 +78,6 @@ interface EmojiDataFile {
 
 let dataFilesPromise: Promise<[EmojiDataFile, EmojiDataFile]> | null = null;
 let indexPromise: Promise<EmojiSearchEntry[]> | null = null;
-let pickerDataPromise: Promise<EmojiDataFile> | null = null;
 
 /**
  * 日本語と英語の絵文字データを読み込む。400KB ほどあるので、使うときに初めて読み込み、以降は使い回す。
@@ -122,48 +121,6 @@ export function loadEmojiSearchIndex(): Promise<EmojiSearchEntry[]> {
   return indexPromise;
 }
 
-/**
- * パレット編集ダイアログのピッカー（emoji-picker-react）に渡す絵文字データ。
- * ピッカーの検索は「名前に入力した文字を含むか」で探すので、日本語データの名前に、
- * 常時表示の検索と同じ言葉（英語名・ひらがなにそろえた名前・よみ）を足して、どちらの検索でも同じものが見つかるようにする
- */
-export function loadPickerEmojiData(): Promise<EmojiDataFile> {
-  if (!pickerDataPromise) {
-    pickerDataPromise = loadEmojiDataFiles()
-      .then(([ja, en]) => buildPickerEmojiData(ja, en))
-      .catch((error: unknown) => {
-        pickerDataPromise = null;
-        throw error;
-      });
-  }
-  return pickerDataPromise;
-}
-
-export function buildPickerEmojiData(
-  ja: EmojiDataFile,
-  en: EmojiDataFile
-): EmojiDataFile {
-  const keywordsByUnified = new Map(
-    buildEmojiSearchIndex(ja, en).map((entry) => [
-      entry.unified,
-      entry.keywords,
-    ])
-  );
-  const emojis = Object.fromEntries(
-    Object.entries(ja.emojis).map(([category, list]) => [
-      category,
-      list.map((emoji) => {
-        const extra = (keywordsByUnified.get(emoji.u) ?? []).filter(
-          (keyword) => !emoji.n.includes(keyword)
-        );
-        // ピッカーは名前の最後を表示名に使うので、足す言葉は先頭に置く
-        return { ...emoji, n: [...extra, ...emoji.n] };
-      }),
-    ])
-  );
-  return { ...ja, emojis };
-}
-
 export function buildEmojiSearchIndex(
   ...files: EmojiDataFile[]
 ): EmojiSearchEntry[] {
@@ -197,30 +154,22 @@ function matchRank(keywords: readonly string[], query: string): number | null {
   return null;
 }
 
-function emojiStamp(unified: string, emoji: string): Stamp {
-  return {
-    id: `emoji-${unified}`,
-    name: emoji,
-    imageUrl: '',
-    category: 'emotion',
-  };
-}
-
 interface SearchOptions {
-  palette: readonly PaletteEntry[];
+  /** 最初から並べているスタンプ。同じ順位の中ではこれを先に出す */
+  defaults: readonly Stamp[];
   customStamps: readonly Stamp[];
-  /** まだ読み込んでいないときは null。パレットとカスタムスタンプだけから探す */
+  /** まだ読み込んでいないときは null。最初から並べているスタンプとカスタムスタンプだけから探す */
   emojiIndex: readonly EmojiSearchEntry[] | null;
 }
 
 /**
  * スタンプを名前・よみで探す。並び順は
- * 「前方一致 → 部分一致」の順で、同じ順位の中では「パレットにあるもの → カスタム → そのほかの絵文字」。
- * パレットにあるものを先に出すのは、ふだん使っているスタンプほど探されやすいため
+ * 「前方一致 → 部分一致」の順で、同じ順位の中では「最初から並べているもの → カスタム → そのほかの絵文字」。
+ * 最初から並べているものを先に出すのは、よく使うスタンプほど探されやすいため
  */
 export function searchStamps(
   rawQuery: string,
-  { palette, customStamps, emojiIndex }: SearchOptions
+  { defaults, customStamps, emojiIndex }: SearchOptions
 ): Stamp[] {
   const query = normalizeKeyword(rawQuery);
   if (!query) return [];
@@ -245,7 +194,7 @@ export function searchStamps(
     seen.add(stamp.id);
     candidates.push(stamp);
   };
-  palette.forEach((entry) => add(resolvePaletteEntry(entry, customStamps)));
+  defaults.forEach(add);
   customStamps.forEach(add);
   emojiIndex?.forEach((entry) => add(emojiStamp(entry.unified, entry.emoji)));
 
@@ -261,11 +210,4 @@ export function searchStamps(
     );
   ranked.sort((a, b) => a.rank - b.rank || a.order - b.order);
   return ranked.slice(0, SEARCH_RESULT_LIMIT).map((item) => item.stamp);
-}
-
-/** 検索結果をパレットの項目として扱う（StampPalette でそのまま並べる） */
-export function paletteEntriesFromStamps(
-  stamps: readonly Stamp[]
-): PaletteEntry[] {
-  return stamps.map((stamp) => ({ id: stamp.id, name: stamp.name }));
 }

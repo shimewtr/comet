@@ -43,7 +43,7 @@ function LiveApp() {
   } = useWebSocket();
   const [toast, setToast] = useState<{ message: string } | null>(null);
   const prevConnectedRef = useRef<boolean>(isConnected);
-  // カスタムスタンプはパレット（表示）とヘッダーの管理メニュー（編集）の両方で使う
+  // カスタムスタンプはスタンプ欄（表示）とヘッダーの管理メニュー（編集）の両方で使う
   const { customStamps, uploading, deleteStamp, uploadStamp } =
     useCustomStamps();
   const [isStampManagerOpen, setStampManagerOpen] = useState(false);

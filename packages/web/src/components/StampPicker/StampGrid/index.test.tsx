@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { StampPalette } from '.';
+import { StampGrid } from '.';
 
 const originalAnimate = Object.getOwnPropertyDescriptor(
   HTMLElement.prototype,
@@ -14,16 +14,13 @@ function animationStub() {
   } as unknown as Animation;
 }
 
-function renderPalette(onSelect = vi.fn()) {
+function renderGrid(onSelect = vi.fn()) {
   render(
-    <StampPalette
-      entries={[{ id: 'emoji-1f44f', name: '👏' }]}
-      customStamps={[]}
-      editing={false}
+    <StampGrid
+      stamps={[
+        { id: 'emoji-1f44f', name: '👏', imageUrl: '', category: 'emotion' },
+      ]}
       onSelect={onSelect}
-      onRemove={vi.fn()}
-      onReorder={vi.fn()}
-      onToggleEditing={vi.fn()}
     />
   );
   return {
@@ -32,7 +29,7 @@ function renderPalette(onSelect = vi.fn()) {
   };
 }
 
-describe('StampPalette send feedback', () => {
+describe('StampGrid send feedback', () => {
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
@@ -61,7 +58,7 @@ describe('StampPalette send feedback', () => {
       configurable: true,
       value: animate,
     });
-    const { button, onSelect } = renderPalette();
+    const { button, onSelect } = renderGrid();
 
     fireEvent.click(button);
     fireEvent.click(button);
@@ -100,7 +97,7 @@ describe('StampPalette send feedback', () => {
         return animation;
       }),
     });
-    const { button } = renderPalette();
+    const { button } = renderGrid();
 
     fireEvent.click(button);
     fireEvent.click(button);
@@ -127,7 +124,7 @@ describe('StampPalette send feedback', () => {
       configurable: true,
       value: animate,
     });
-    const { button, onSelect } = renderPalette();
+    const { button, onSelect } = renderGrid();
 
     fireEvent.click(button);
 

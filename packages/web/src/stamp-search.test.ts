@@ -3,11 +3,11 @@ import type { Stamp } from '@comet/shared';
 import {
   SEARCH_RESULT_LIMIT,
   buildEmojiSearchIndex,
-  buildPickerEmojiData,
   loadEmojiSearchIndex,
   normalizeKeyword,
   searchStamps,
 } from './stamp-search';
+import { emojiStamp } from './default-stamps';
 
 const custom = (id: string, name: string): Stamp => ({
   id,
@@ -46,43 +46,8 @@ describe('buildEmojiSearchIndex', () => {
   });
 });
 
-describe('buildPickerEmojiData', () => {
-  it('adds English names, hiragana forms and readings before the Japanese names', () => {
-    const ja = {
-      categories: { smileys_people: { name: '人体' } },
-      emojis: {
-        smileys_people: [
-          { u: '1f44f', n: ['手', '拍手'], a: '0.6' },
-          { u: '1f64c', n: ['バンザイ'], a: '0.6' },
-        ],
-      },
-    };
-    const en = {
-      emojis: {
-        smileys_people: [
-          { u: '1f44f', n: ['clapping hands', 'clap'] },
-          { u: '1f64c', n: ['raised hands'] },
-        ],
-      },
-    };
-    const data = buildPickerEmojiData(ja, en);
-    const [clap, banzai] = data.emojis.smileys_people;
-    expect(clap.n).toEqual(
-      expect.arrayContaining(['clap', 'はくしゅ', '手', '拍手'])
-    );
-    // ピッカーは名前の最後を表示名に使うので、元の日本語名を最後に残す
-    expect(clap.n.at(-1)).toBe('拍手');
-    expect(clap.a).toBe('0.6');
-    expect(banzai.n).toEqual(expect.arrayContaining(['ばんざい', 'バンザイ']));
-    expect(data.categories).toBe(ja.categories);
-  });
-});
-
 describe('searchStamps', () => {
-  const palette = [
-    { id: 'emoji-1f64c', name: '🙌' },
-    { id: 'stamp-888', name: '888' },
-  ];
+  const defaults = [emojiStamp('1f64c', '🙌'), custom('stamp-888', '888')];
   const customStamps = [
     custom('stamp-888', '888'),
     custom('stamp-cat', 'はくしゅ_ねこ'),
@@ -90,13 +55,13 @@ describe('searchStamps', () => {
 
   it('returns nothing for an empty query', () => {
     expect(
-      searchStamps('  ', { palette, customStamps, emojiIndex: index })
+      searchStamps('  ', { defaults, customStamps, emojiIndex: index })
     ).toEqual([]);
   });
 
-  it('finds emoji by reading and custom stamps by name, palette first', () => {
+  it('finds emoji by reading and custom stamps by name, default stamps first', () => {
     const results = searchStamps('はくしゅ', {
-      palette,
+      defaults,
       customStamps,
       emojiIndex: index,
     });
@@ -109,7 +74,7 @@ describe('searchStamps', () => {
 
   it('ranks prefix matches before partial matches', () => {
     const results = searchStamps('ねこ', {
-      palette: [],
+      defaults: [],
       customStamps: [custom('a', 'はくしゅ_ねこ'), custom('b', 'ねこ')],
       emojiIndex: null,
     });
@@ -118,16 +83,16 @@ describe('searchStamps', () => {
 
   it('matches katakana names with a hiragana query', () => {
     const results = searchStamps('ばんざい', {
-      palette: [],
+      defaults: [],
       customStamps: [],
       emojiIndex: index,
     });
     expect(results.map((stamp) => stamp.name)).toEqual(['🙌']);
   });
 
-  it('still finds palette emoji by reading before the index is loaded', () => {
+  it('still finds default emoji by reading before the index is loaded', () => {
     const results = searchStamps('ばんざい', {
-      palette,
+      defaults,
       customStamps,
       emojiIndex: null,
     });
@@ -140,7 +105,7 @@ describe('searchStamps', () => {
     );
     expect(
       searchStamps('stamp', {
-        palette: [],
+        defaults: [],
         customStamps: many,
         emojiIndex: null,
       })

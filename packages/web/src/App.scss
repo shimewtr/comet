@@ -170,8 +170,8 @@ $app-header-height: 64px;
     box-shadow: none;
   }
 
-  // 見出しを持たないので、パレットの余白はペインの gap に任せる
-  .app-main .stamp-palette-area {
+  // 見出しを持たないので、スタンプ欄の余白はペインの gap に任せる
+  .app-main .stamp-area {
     padding-top: 0;
     padding-right: 0;
     padding-left: 0;

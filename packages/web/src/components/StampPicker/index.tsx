@@ -2,20 +2,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { type Stamp } from '@comet/shared';
 import { SectionBase } from '../common/SectionBase';
 import { SearchIcon } from '../../assets/icons';
-import { StampPalette } from './StampPalette';
-import { PaletteEditorDialog } from './PaletteEditorDialog';
+import { StampGrid } from './StampGrid';
 import {
-  buildDefaultPalette,
-  clearStampPalette,
-  isDefaultPalette,
-  loadStampPalette,
-  saveStampPalette,
-  type PaletteEntry,
-} from '../../stamp-palette';
+  buildDefaultStamps,
+  clearLegacyPaletteStorage,
+} from '../../default-stamps';
 import {
   STAMP_SEARCH_PLACEHOLDER,
   loadEmojiSearchIndex,
-  paletteEntriesFromStamps,
   searchStamps,
   type EmojiSearchEntry,
 } from '../../stamp-search';
@@ -31,8 +25,8 @@ interface StampPickerProps {
 }
 
 /**
- * よく使うスタンプのパレット。上に検索欄を常に出し、打つとパレットの代わりに検索結果を並べる。
- * パレットの中身の変更はモーダルの編集ダイアログで行い、「保存」で反映する（画面のレイアウトを動かさない）
+ * スタンプ欄。上に検索欄を常に出し、その下に全員共通のスタンプ 40 個を並べる。
+ * 打つと 40 個の代わりに検索結果を並べる。並びを個人ごとに変える機能は持たない
  */
 export function StampPicker({
   customStamps,
@@ -40,50 +34,38 @@ export function StampPicker({
   onAddCustomStamp,
   disabled = false,
 }: StampPickerProps) {
-  // 保存したパレット。null のあいだは初期パレットを出す（カスタムスタンプの読み込みや追加に合わせて変わる）
-  const [savedPalette, setSavedPalette] = useState(() => loadStampPalette());
-  const [isEditorOpen, setEditorOpen] = useState(false);
   const [query, setQuery] = useState('');
-  // すべての絵文字の検索用データ。検索欄に触れたときに読み込み、それまではパレットとカスタムだけから探す
+  // すべての絵文字の検索用データ。検索欄に触れたときに読み込み、それまでは並んでいるスタンプとカスタムだけから探す
   const [emojiIndex, setEmojiIndex] = useState<EmojiSearchEntry[] | null>(null);
-  const palette = useMemo(
-    () => savedPalette ?? buildDefaultPalette(customStamps),
-    [savedPalette, customStamps]
+  const defaults = useMemo(
+    () => buildDefaultStamps(customStamps),
+    [customStamps]
   );
   const isSearching = query.trim() !== '';
   const results = useMemo(
     () =>
       isSearching
-        ? searchStamps(query, { palette, customStamps, emojiIndex })
+        ? searchStamps(query, { defaults, customStamps, emojiIndex })
         : [],
-    [isSearching, query, palette, customStamps, emojiIndex]
+    [isSearching, query, defaults, customStamps, emojiIndex]
   );
 
-  // パレットは変更のたびに保存し、初期状態に戻ったら保存を消す
+  // 以前の「パレット」機能が残した保存データを片付ける
   useEffect(() => {
-    if (savedPalette === null) {
-      clearStampPalette();
-    } else {
-      saveStampPalette(savedPalette);
-    }
-  }, [savedPalette]);
-
-  const handleSave = (entries: PaletteEntry[]) => {
-    setSavedPalette(isDefaultPalette(entries, customStamps) ? null : entries);
-    setEditorOpen(false);
-  };
+    clearLegacyPaletteStorage();
+  }, []);
 
   const loadIndex = () => {
     if (emojiIndex) return;
     loadEmojiSearchIndex()
       .then(setEmojiIndex)
       .catch((error: unknown) => {
-        // 読み込めなくても、パレットとカスタムスタンプの検索は続けられる
+        // 読み込めなくても、並んでいるスタンプとカスタムスタンプの検索は続けられる
         console.error('Failed to load emoji search data:', error);
       });
   };
 
-  // Enter で先頭の結果を送り、Esc で検索をやめてパレットに戻る
+  // Enter で先頭の結果を送り、Esc で検索をやめて元の並びに戻る
   const handleSearchKeyDown = (
     event: React.KeyboardEvent<HTMLInputElement>
   ) => {
@@ -98,7 +80,7 @@ export function StampPicker({
 
   return (
     <SectionBase className="stamp-picker">
-      <div className="stamp-palette-area">
+      <div className="stamp-area">
         {/* 検索欄は開く操作なしで常に出しておく。打てばすぐ下が検索結果に変わる */}
         <div className="stamp-search">
           <SearchIcon className="stamp-search-icon" />
@@ -143,32 +125,20 @@ export function StampPicker({
         </div>
 
         {!isSearching ? (
-          <StampPalette
-            entries={palette}
-            customStamps={customStamps}
-            editing={false}
+          <StampGrid
+            stamps={defaults}
             disabled={disabled}
             onSelect={onSelectStamp}
-            onRemove={() => {}}
-            onReorder={() => {}}
-            editToggleActive={isEditorOpen}
-            onToggleEditing={() => setEditorOpen(true)}
           />
         ) : results.length > 0 ? (
           <div className="stamp-search-results" aria-live="polite">
             <p className="stamp-search-summary">
               「{query.trim()}」の検索結果 {results.length}件
             </p>
-            <StampPalette
-              entries={paletteEntriesFromStamps(results)}
-              customStamps={customStamps}
-              editing={false}
+            <StampGrid
+              stamps={results}
               disabled={disabled}
-              showEditToggle={false}
               onSelect={onSelectStamp}
-              onRemove={() => {}}
-              onReorder={() => {}}
-              onToggleEditing={() => {}}
             />
           </div>
         ) : (
@@ -185,15 +155,6 @@ export function StampPicker({
             )}
           </div>
         )}
-
-        {/* 編集はモーダルのダイアログで行い、「保存」で反映する。スマホ幅では鉛筆ごと出さない */}
-        <PaletteEditorDialog
-          isOpen={isEditorOpen}
-          entries={palette}
-          customStamps={customStamps}
-          onSave={handleSave}
-          onClose={() => setEditorOpen(false)}
-        />
       </div>
     </SectionBase>
   );

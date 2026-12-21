@@ -6,7 +6,7 @@ import { StampPicker } from '.';
 
 vi.mock('../../stamp-search', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../stamp-search')>();
-  // 本物の絵文字データ（400KB）は読まず、パレットとカスタムスタンプだけで探す
+  // 本物の絵文字データ（400KB）は読まず、並んでいるスタンプとカスタムスタンプだけで探す
   return { ...actual, loadEmojiSearchIndex: () => new Promise(() => {}) };
 });
 
@@ -38,13 +38,13 @@ describe('StampPicker search', () => {
   useInMemoryLocalStorage();
   afterEach(cleanup);
 
-  it('always shows the search box above the palette', () => {
+  it('always shows the search box above the default stamps', () => {
     renderPicker();
     expect(screen.getByRole('searchbox')).toBeTruthy();
     expect(screen.getByRole('button', { name: '👏 を送る' })).toBeTruthy();
   });
 
-  it('replaces the palette with results and sends the first one on Enter', () => {
+  it('replaces the default stamps with results and sends the first one on Enter', () => {
     const { input, onSelectStamp } = renderPicker();
 
     fireEvent.change(input, { target: { value: 'はくしゅ' } });
@@ -53,7 +53,7 @@ describe('StampPicker search', () => {
       .getAllByRole('button', { name: / を送る$/ })
       .map((button) => button.getAttribute('aria-label'));
     expect(results).toEqual(['👏 を送る', '🙌 を送る', 'はくしゅ_ねこ を送る']);
-    expect(screen.queryByRole('button', { name: 'パレットを編集' })).toBeNull();
+    expect(screen.getAllByRole('button', { name: / を送る$/ })).toHaveLength(3);
 
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(onSelectStamp).toHaveBeenCalledWith(
@@ -61,14 +61,16 @@ describe('StampPicker search', () => {
     );
   });
 
-  it('goes back to the palette on Escape', () => {
+  it('goes back to the default stamps on Escape', () => {
     const { input } = renderPicker();
     fireEvent.change(input, { target: { value: 'はくしゅ' } });
 
     fireEvent.keyDown(input, { key: 'Escape' });
 
     expect((input as HTMLInputElement).value).toBe('');
-    expect(screen.getByRole('button', { name: 'パレットを編集' })).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: / を送る$/ })).toHaveLength(
+      40
+    );
   });
 
   it('offers adding a stamp when nothing matches', () => {
