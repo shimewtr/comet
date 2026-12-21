@@ -1,4 +1,4 @@
-import type { CloudFrontHeaders, CloudFrontRequestResult } from 'aws-lambda';
+import type { CloudFrontHeaders, CloudFrontResultResponse } from 'aws-lambda';
 
 export function parseCookies(
   headers: CloudFrontHeaders
@@ -29,7 +29,7 @@ export function clearCookie(name: string): string {
 export function redirect(
   location: string,
   setCookies: string[] = []
-): CloudFrontRequestResult {
+): CloudFrontResultResponse {
   return {
     status: '302',
     statusDescription: 'Found',
@@ -52,7 +52,7 @@ export function jsonResponse(
   status: number,
   body: unknown,
   setCookies: string[] = []
-): CloudFrontRequestResult {
+): CloudFrontResultResponse {
   return {
     status: String(status),
     headers: {

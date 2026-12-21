@@ -17,7 +17,8 @@
     "lint": "eslint packages scripts --max-warnings 0 && pnpm --filter @comet/web lint",
     "clean": "pnpm -r clean",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "typecheck": "pnpm -r typecheck"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

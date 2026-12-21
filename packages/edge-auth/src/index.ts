@@ -478,7 +478,9 @@ async function refreshDesktopTicket(
 export const handler = async (
   event: CloudFrontRequestEvent
 ): Promise<CloudFrontRequestResult> => {
-  const request = event.Records[0].cf.request;
+  const record = event.Records[0];
+  if (!record) throw new Error('CloudFront event has no records');
+  const request = record.cf.request;
   const host = request.headers.host?.[0]?.value ?? '';
   const cookies = parseCookies(request.headers);
 

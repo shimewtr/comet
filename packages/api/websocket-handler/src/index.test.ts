@@ -204,7 +204,8 @@ describe('websocket room isolation', () => {
       'connection-1',
       GLOBAL_ROOM_ID
     );
-    const encoded = gateway.sendMessageToConnection.mock.calls[0][2] as Buffer;
+    const encoded = gateway.sendMessageToConnection.mock
+      .calls[0]?.[2] as Buffer;
     expect(JSON.parse(encoded.toString())).toMatchObject({
       type: WebSocketMessageType.ERROR,
       payload: { code: 'ROOM_EXPIRED', fallbackRoom: { id: GLOBAL_ROOM_ID } },

@@ -80,7 +80,8 @@ export async function getConnectionRoom(connectionId: string): Promise<string> {
   const memberships = (await getConnectionRecords(connectionId)).map(
     (record) => record.roomId
   );
-  if (memberships.length === 1) return memberships[0];
+  const [only, ...others] = memberships;
+  if (only !== undefined && others.length === 0) return only;
   await moveConnectionToRoom(connectionId, GLOBAL_ROOM_ID);
   return GLOBAL_ROOM_ID;
 }

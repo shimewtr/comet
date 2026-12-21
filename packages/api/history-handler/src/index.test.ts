@@ -44,9 +44,9 @@ describe('aggregateEvents', () => {
       commentCount: 1,
       stampCount: 1,
     });
-    expect(bucket.sampleComments[0].content).toBe('hello');
-    expect(bucket.popularStamps[0].count).toBe(1);
-    expect(bucket.popularItems).toEqual([
+    expect(bucket?.sampleComments[0]?.content).toBe('hello');
+    expect(bucket?.popularStamps[0]?.count).toBe(1);
+    expect(bucket?.popularItems).toEqual([
       { type: 'comment', content: 'hello', count: 1 },
       {
         type: 'stamp',

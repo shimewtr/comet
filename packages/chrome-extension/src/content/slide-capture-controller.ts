@@ -150,7 +150,7 @@ export class SlideCaptureController {
       });
     } finally {
       overlays.forEach((element, index) => {
-        element.style.visibility = visibility[index];
+        element.style.visibility = visibility[index] ?? '';
       });
     }
     if (!result.success || !result.dataUrl)

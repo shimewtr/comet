@@ -711,11 +711,11 @@ function HistoryListView() {
 }
 
 export function HistoryPage() {
-  const match = window.location.pathname.match(/^\/history\/([^/]+)\/?$/);
+  const roomId = window.location.pathname.match(/^\/history\/([^/]+)\/?$/)?.[1];
   return (
     <main className="history-page">
-      {match ? (
-        <HistoryDetailView roomId={decodeURIComponent(match[1])} />
+      {roomId ? (
+        <HistoryDetailView roomId={decodeURIComponent(roomId)} />
       ) : (
         <HistoryListView />
       )}

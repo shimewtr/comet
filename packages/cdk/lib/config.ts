@@ -50,7 +50,7 @@ export interface CometEnvConfig {
   profile?: string;
 }
 
-const DEFAULT_ENV_CONFIGS: Record<string, CometEnvConfig> = {
+const DEFAULT_ENV_CONFIGS = {
   dev: {
     lambdaMemorySize: 256,
     logRetentionDays: 3, // 開発環境は短め
@@ -59,7 +59,7 @@ const DEFAULT_ENV_CONFIGS: Record<string, CometEnvConfig> = {
     lambdaMemorySize: 512,
     logRetentionDays: 7,
   },
-};
+} satisfies Record<string, CometEnvConfig>;
 
 /**
  * 環境設定を読み込む。
@@ -70,7 +70,8 @@ const DEFAULT_ENV_CONFIGS: Record<string, CometEnvConfig> = {
  * リポジトリには含めない。
  */
 export function loadEnvConfig(envName: string): CometEnvConfig {
-  const base = DEFAULT_ENV_CONFIGS[envName] ?? DEFAULT_ENV_CONFIGS.dev;
+  const base: CometEnvConfig =
+    envName === 'prod' ? DEFAULT_ENV_CONFIGS.prod : DEFAULT_ENV_CONFIGS.dev;
 
   const configName = process.env.COMET_CONFIG?.trim();
   if (configName && !/^[a-zA-Z0-9._-]+$/.test(configName)) {

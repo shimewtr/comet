@@ -68,7 +68,7 @@ export class StampRenderer extends OverlayRenderer {
     this.updateCombo(stampMessage);
   }
 
-  clearAll(): void {
+  override clearAll(): void {
     super.clearAll();
     this.comboStates.clear();
   }
@@ -213,7 +213,7 @@ export class StampRenderer extends OverlayRenderer {
     }
 
     const span = document.createElement('span');
-    span.textContent = stamp.name.split(' ')[0];
+    span.textContent = stamp.name.split(' ')[0] ?? stamp.name;
     span.style.cssText = `font-size: ${size}px; line-height: 1; display: block;`;
     return span;
   }

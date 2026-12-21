@@ -14,13 +14,13 @@ describe('CloudFront HTTP helpers', () => {
   });
   it('uses no-store redirects and secure cleared cookies', () => {
     const response = redirect('https://example.com', [clearCookie('session')]);
-    expect(response.headers.location[0].value).toBe('https://example.com');
-    expect(response.headers['set-cookie'][0].value).toContain('Max-Age=0');
+    expect(response.headers?.location?.[0]?.value).toBe('https://example.com');
+    expect(response.headers?.['set-cookie']?.[0]?.value).toContain('Max-Age=0');
   });
   it('serializes JSON error responses with the correct CloudFront headers', () => {
     const response = jsonResponse(401, { error: 'Nope' });
     expect(response.status).toBe('401');
-    expect(response.headers['cache-control'][0].value).toBe('no-store');
+    expect(response.headers?.['cache-control']?.[0]?.value).toBe('no-store');
     expect(response.body).toBe('{"error":"Nope"}');
   });
 });

@@ -1,6 +1,11 @@
 import type { Room, RoomEvent, RoomHistorySummary } from '@comet/shared';
 
+/**
+ * DynamoDBに保存されたroom。期限なしのglobal roomは保存されないため、
+ * expiresAtは必ず数値になる。
+ */
 export interface RoomRecord extends Room {
+  expiresAt: number;
   commentCount?: number;
   stampCount?: number;
   recorderId?: string;

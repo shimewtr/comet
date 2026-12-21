@@ -75,7 +75,10 @@ async function saveCapture(
     return json(400, { message: 'deviceId and dataUrl are required' });
   const match = payload.dataUrl.match(/^data:image\/(jpeg|png);base64,(.+)$/);
   if (!match) return json(400, { message: 'JPEG or PNG image is required' });
-  const bytes = Buffer.from(match[2], 'base64');
+  const [, format, base64] = match;
+  if (!format || !base64)
+    return json(400, { message: 'JPEG or PNG image is required' });
+  const bytes = Buffer.from(base64, 'base64');
   if (bytes.length > 2 * 1024 * 1024)
     return json(413, { message: 'Capture exceeds 2MB' });
   const room = await getRoom(roomId);
@@ -83,7 +86,7 @@ async function saveCapture(
     !room ||
     room.expiresAt <= Date.now() ||
     room.recorderId !== payload.deviceId ||
-    room.recorderExpiresAt < Date.now()
+    (room.recorderExpiresAt ?? 0) < Date.now()
   )
     return json(409, { message: 'Recorder lock is not active' });
   const capturedAt = Math.min(
@@ -91,14 +94,14 @@ async function saveCapture(
     Date.now() + 5_000
   );
   const captureId = randomUUID();
-  const extension = match[1] === 'png' ? 'png' : 'jpg';
+  const extension = format === 'png' ? 'png' : 'jpg';
   const s3Key = `${roomId}/${String(capturedAt).padStart(13, '0')}-${captureId}.${extension}`;
   await dependencies.s3.send(
     new PutObjectCommand({
       Bucket: dependencies.captureBucket,
       Key: s3Key,
       Body: bytes,
-      ContentType: `image/${match[1]}`,
+      ContentType: `image/${format}`,
     })
   );
   await dependencies.client.send(

@@ -5,9 +5,9 @@
   "main": "dist/index.js",
   "scripts": {
     "build": "node build.js",
-    "build:tsc": "tsc",
     "test": "vitest run src",
-    "clean": "rm -rf dist"
+    "clean": "rm -rf dist",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@aws-sdk/client-dynamodb": "^3.1165.0",

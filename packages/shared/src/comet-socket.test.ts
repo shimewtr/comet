@@ -67,7 +67,9 @@ class MockWebSocket {
 }
 
 function latestWs(): MockWebSocket {
-  return MockWebSocket.instances[MockWebSocket.instances.length - 1];
+  const ws = MockWebSocket.instances[MockWebSocket.instances.length - 1];
+  if (!ws) throw new Error('No WebSocket has been created');
+  return ws;
 }
 
 describe('CometSocket', () => {
@@ -173,7 +175,7 @@ describe('CometSocket', () => {
 
     await expect(sendPromise).resolves.toBe(true);
     expect(latestWs().sent).toHaveLength(1);
-    expect(JSON.parse(latestWs().sent[0]).type).toBe(
+    expect(JSON.parse(latestWs().sent[0] ?? 'null').type).toBe(
       WebSocketMessageType.NEW_COMMENT
     );
   });

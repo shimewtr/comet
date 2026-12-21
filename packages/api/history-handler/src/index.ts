@@ -5,7 +5,7 @@ import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { handleCaptureRoute } from './capture-routes.js';
 import type { RoomEvent, RoomHistoryDetail } from '@comet/shared';
-import { toSummary } from './formatters.js';
+import { toSummary, type RoomRecord } from './formatters.js';
 import { getCaptures } from './capture-repository.js';
 import { queryAllEvents, queryEventsPage } from './event-repository.js';
 import { getRoom } from './room-repository.js';
@@ -118,7 +118,9 @@ export const handler: APIGatewayProxyHandlerV2 = async (event) => {
         })
       );
       return json(200, {
-        rooms: (result.Items ?? []).map((item) => toSummary(unmarshall(item))),
+        rooms: (result.Items ?? []).map((item) =>
+          toSummary(unmarshall(item) as RoomRecord)
+        ),
         cursor: encodeCursor(result.LastEvaluatedKey),
       });
     }
