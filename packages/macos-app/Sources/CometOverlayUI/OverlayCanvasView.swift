@@ -82,7 +82,12 @@ private struct CommentOverlayView: View {
         animatedText
           .fixedSize()
           .position(
-            x: hasStarted ? -estimatedWidth / 2 : canvasSize.width + estimatedWidth / 2,
+            x: hasStarted
+              ? CommentScrollGeometry.endCenterX(halfExtent: scrollHalfExtent(fontSize: fontSize))
+              : CommentScrollGeometry.startCenterX(
+                canvasWidth: canvasSize.width,
+                halfExtent: scrollHalfExtent(fontSize: fontSize)
+              ),
             y: scrollingY(fontSize: fontSize)
           )
       case .fixedTop:
@@ -128,10 +133,9 @@ private struct CommentOverlayView: View {
     }
   }
 
-  private var estimatedWidth: CGFloat {
-    max(
-      120,
-      CGFloat(item.comment.content.count) * baseFontSize * CGFloat(settings.sizeScale) * 0.7
+  private func scrollHalfExtent(fontSize: CGFloat) -> CGFloat {
+    CommentScrollGeometry.halfExtent(
+      textWidth: CommentScrollGeometry.textWidth(of: item.comment.content, fontSize: fontSize)
     )
   }
 
@@ -146,6 +150,33 @@ private struct CommentOverlayView: View {
     let safeInset = canvasSize.height * 0.05
     let displayAreaBottom = canvasSize.height * CGFloat(settings.displayArea.heightFraction)
     return safeInset...max(safeInset, min(displayAreaBottom, canvasSize.height - safeInset))
+  }
+}
+
+/// 流れるコメントの始点と終点を、文字の実際の幅から決める。
+/// 文字数からの見積もりだと全角文字の幅が足りず、左端で見切れる前に止まって見えるため。
+enum CommentScrollGeometry {
+  /// 影のぼかしとずれが文字の外へはみ出す分
+  static let shadowMargin: CGFloat = 8
+  /// bounce で横に伸びる最大の倍率（CommentEffectMotion の landing と合わせる）
+  static let maxEffectScaleX: CGFloat = 1.24
+
+  static func textWidth(of content: String, fontSize: CGFloat) -> CGFloat {
+    let font = NSFont.systemFont(ofSize: fontSize, weight: .bold)
+    return ceil((content as NSString).size(withAttributes: [.font: font]).width)
+  }
+
+  /// 中心から、見えている部分の端までの距離
+  static func halfExtent(textWidth: CGFloat) -> CGFloat {
+    textWidth * maxEffectScaleX / 2 + shadowMargin
+  }
+
+  static func startCenterX(canvasWidth: CGFloat, halfExtent: CGFloat) -> CGFloat {
+    canvasWidth + halfExtent
+  }
+
+  static func endCenterX(halfExtent: CGFloat) -> CGFloat {
+    -halfExtent
   }
 }
 
@@ -465,7 +496,7 @@ private struct StampFaceView: View {
   }
 }
 
-private struct AnimatedStampImage: NSViewRepresentable {
+struct AnimatedStampImage: NSViewRepresentable {
   let image: NSImage
 
   func makeNSView(context: Context) -> NSImageView {
@@ -482,6 +513,16 @@ private struct AnimatedStampImage: NSViewRepresentable {
       imageView.image = image
     }
     imageView.animates = true
+  }
+
+  // NSImageViewは元画像の大きさを固有サイズとして持ち、frameを指定しても画像の大きさで描かれる。
+  // 呼び出し側が決めた枠いっぱいに収め、画像の大きさに関係なく同じサイズで表示する。
+  func sizeThatFits(
+    _ proposal: ProposedViewSize,
+    nsView: NSImageView,
+    context: Context
+  ) -> CGSize? {
+    proposal.replacingUnspecifiedDimensions(by: .zero)
   }
 }
 

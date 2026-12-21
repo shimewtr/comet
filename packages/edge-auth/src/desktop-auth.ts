@@ -1,6 +1,6 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 
-export const DESKTOP_CALLBACK_URL = 'comet-overlay://auth/callback';
+const DESKTOP_CALLBACK_URL = 'comet-overlay://auth/callback';
 export const DESKTOP_LOGOUT_CALLBACK_URL = 'comet-overlay://auth/logout';
 
 export function isBase64Url(

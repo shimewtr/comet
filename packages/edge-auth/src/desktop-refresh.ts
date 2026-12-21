@@ -1,8 +1,8 @@
 import { SignJWT, jwtVerify } from 'jose';
 
 export const DESKTOP_REFRESH_TTL_SECONDS = 12 * 60 * 60;
-export const DESKTOP_REFRESH_ISSUER = 'comet-desktop-refresh';
-export const DESKTOP_REFRESH_AUDIENCE = 'comet-desktop-app';
+const DESKTOP_REFRESH_ISSUER = 'comet-desktop-refresh';
+const DESKTOP_REFRESH_AUDIENCE = 'comet-desktop-app';
 
 export interface DesktopRefreshIdentity {
   sub: string;

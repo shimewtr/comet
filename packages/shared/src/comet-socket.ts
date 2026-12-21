@@ -129,7 +129,10 @@ export class CometSocket {
         };
 
         ws.onmessage = (event) => {
-          const message = parseIncomingWebSocketMessage(event.data);
+          const message =
+            typeof event.data === 'string'
+              ? parseIncomingWebSocketMessage(event.data)
+              : null;
           if (!message) {
             console.error('Received an invalid WebSocket message');
             return;
@@ -155,7 +158,7 @@ export class CometSocket {
           this.scheduleReconnect();
         };
       } catch (error) {
-        reject(error);
+        reject(error instanceof Error ? error : new Error(String(error)));
       }
     });
   }

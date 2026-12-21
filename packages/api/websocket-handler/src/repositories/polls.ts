@@ -28,7 +28,9 @@ const POLL_TTL_SECONDS = 24 * 60 * 60;
 const POLL_VOTE_TTL_SECONDS = 24 * 60 * 60;
 
 function isConditionalFailure(error: unknown): boolean {
-  return (error as { name?: string }).name === 'ConditionalCheckFailedException';
+  return (
+    (error as { name?: string }).name === 'ConditionalCheckFailedException'
+  );
 }
 
 export async function createPoll(record: PollRecord): Promise<boolean> {
@@ -36,7 +38,10 @@ export async function createPoll(record: PollRecord): Promise<boolean> {
     await client.send(
       new PutItemCommand({
         TableName: tables.polls,
-        Item: marshall({ ...record, ttl: Math.floor(Date.now() / 1000) + POLL_TTL_SECONDS }),
+        Item: marshall({
+          ...record,
+          ttl: Math.floor(Date.now() / 1000) + POLL_TTL_SECONDS,
+        }),
         ConditionExpression: 'attribute_not_exists(roomId)',
       })
     );
@@ -73,9 +78,14 @@ export async function recordPollVote(
             ConditionCheck: {
               TableName: tables.polls,
               Key: marshall({ roomId }),
-              ConditionExpression: 'id = :pollId AND #status = :active AND endsAt >= :now',
+              ConditionExpression:
+                'id = :pollId AND #status = :active AND endsAt >= :now',
               ExpressionAttributeNames: { '#status': 'status' },
-              ExpressionAttributeValues: marshall({ ':pollId': pollId, ':active': 'active', ':now': now }),
+              ExpressionAttributeValues: marshall({
+                ':pollId': pollId,
+                ':active': 'active',
+                ':now': now,
+              }),
             },
           },
           {
@@ -95,12 +105,20 @@ export async function recordPollVote(
     );
     return true;
   } catch (error) {
-    if (['TransactionCanceledException', 'ConditionalCheckFailedException'].includes((error as { name?: string }).name ?? '')) return false;
+    if (
+      [
+        'TransactionCanceledException',
+        'ConditionalCheckFailedException',
+      ].includes((error as { name?: string }).name ?? '')
+    )
+      return false;
     throw error;
   }
 }
 
-export async function getPollVotes(pollId: string): Promise<Array<{ voterKey: string; optionId: string }>> {
+export async function getPollVotes(
+  pollId: string
+): Promise<Array<{ voterKey: string; optionId: string }>> {
   const votes: Array<{ voterKey: string; optionId: string }> = [];
   let lastEvaluatedKey: Record<string, AttributeValue> | undefined;
   do {
@@ -117,7 +135,10 @@ export async function getPollVotes(pollId: string): Promise<Array<{ voterKey: st
     votes.push(
       ...(result.Items ?? []).map((item) => {
         const value = unmarshall(item);
-        return { voterKey: value.voterKey as string, optionId: value.optionId as string };
+        return {
+          voterKey: value.voterKey as string,
+          optionId: value.optionId as string,
+        };
       })
     );
     lastEvaluatedKey = result.LastEvaluatedKey;
@@ -125,14 +146,19 @@ export async function getPollVotes(pollId: string): Promise<Array<{ voterKey: st
   return votes;
 }
 
-export async function endPollVoting(roomId: string, pollId: string, controllerId: string): Promise<boolean> {
+export async function endPollVoting(
+  roomId: string,
+  pollId: string,
+  controllerId: string
+): Promise<boolean> {
   try {
     await client.send(
       new UpdateItemCommand({
         TableName: tables.polls,
         Key: marshall({ roomId }),
         UpdateExpression: 'SET #status = :ended',
-        ConditionExpression: 'id = :pollId AND controllerId = :controllerId AND #status = :active',
+        ConditionExpression:
+          'id = :pollId AND controllerId = :controllerId AND #status = :active',
         ExpressionAttributeNames: { '#status': 'status' },
         ExpressionAttributeValues: marshall({
           ':pollId': pollId,
@@ -183,7 +209,8 @@ export async function removePoll(
       new DeleteItemCommand({
         TableName: tables.polls,
         Key: marshall({ roomId }),
-        ConditionExpression: 'id = :pollId AND controllerId = :controllerId AND #status = :expectedStatus',
+        ConditionExpression:
+          'id = :pollId AND controllerId = :controllerId AND #status = :expectedStatus',
         ExpressionAttributeNames: { '#status': 'status' },
         ExpressionAttributeValues: marshall({
           ':pollId': pollId,

@@ -29,7 +29,10 @@ extension AppModel {
     if displayChanged || previous.commentListEnabled != settings.commentListEnabled {
       applyCommentListConfiguration()
     }
-    if displayChanged || previous.presentationTimerEnabled != settings.presentationTimerEnabled {
+    if displayChanged
+      || previous.presentationTimerEnabled != settings.presentationTimerEnabled
+      || previous.presentationTimerOpacity != settings.presentationTimerOpacity
+    {
       applyPresentationTimerConfiguration()
     }
     if displayChanged { applyPollConfiguration() }

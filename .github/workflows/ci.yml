@@ -35,8 +35,19 @@ jobs:
       - name: Build all packages
         run: pnpm -r build
 
+      # esbuild・vitestは型を検査しないため、テストを含む全パッケージを明示的に型検査する
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Check formatting
+        run: pnpm format:check
+
       - name: Lint
         run: pnpm lint
+
+      # 未使用のファイル・export・依存と、package.jsonに無い依存を検出する
+      - name: Detect unused code and dependencies
+        run: pnpm knip
 
       - name: Validate shell scripts
         run: |

@@ -118,15 +118,16 @@ const MAX_COMMENT_SPEED = 10;
  */
 export function sanitizeCommentStyle(style?: unknown): CommentStyle {
   const input = isRecord(style) ? style : {};
-  const color = typeof input.color === 'string' ? input.color : COMMENT_COLORS.WHITE;
+  const color =
+    typeof input.color === 'string' ? input.color : COMMENT_COLORS.WHITE;
   const size = isCommentSize(input.size) ? input.size : 'medium';
   const speed = typeof input.speed === 'number' ? input.speed : 5;
-  const animation = isCommentAnimation(input.animation) ? input.animation : 'none';
+  const animation = isCommentAnimation(input.animation)
+    ? input.animation
+    : 'none';
 
   return {
-    color: isValidCommentColor(color)
-      ? color
-      : COMMENT_COLORS.WHITE,
+    color: isValidCommentColor(color) ? color : COMMENT_COLORS.WHITE,
     size,
     speed:
       Number.isFinite(speed) &&
@@ -134,16 +135,20 @@ export function sanitizeCommentStyle(style?: unknown): CommentStyle {
       speed <= MAX_COMMENT_SPEED
         ? speed
         : 5,
-    animation: VALID_ANIMATIONS.includes(animation)
-      ? animation
-      : 'none',
+    animation: VALID_ANIMATIONS.includes(animation) ? animation : 'none',
   };
 }
 
 function isCommentSize(value: unknown): value is CommentStyle['size'] {
-  return typeof value === 'string' && COMMENT_SIZE_OPTIONS.some((size) => size === value);
+  return (
+    typeof value === 'string' &&
+    COMMENT_SIZE_OPTIONS.some((size) => size === value)
+  );
 }
 
 function isCommentAnimation(value: unknown): value is CommentAnimation {
-  return typeof value === 'string' && VALID_ANIMATIONS.some((animation) => animation === value);
+  return (
+    typeof value === 'string' &&
+    VALID_ANIMATIONS.some((animation) => animation === value)
+  );
 }

@@ -5,7 +5,7 @@ import {
 import { jwtVerify } from 'jose';
 
 /** Cometが自前で発行する認証チケット(JWT)のissuer */
-export const TICKET_ISSUER = 'comet-auth';
+const TICKET_ISSUER = 'comet-auth';
 
 const secretsClient = new SecretsManagerClient({});
 

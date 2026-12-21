@@ -6,7 +6,10 @@ describe('parseIncomingWebSocketMessage', () => {
   it('keeps payload validation in the domain handler while validating the envelope', () => {
     expect(
       parseIncomingWebSocketMessage(
-        JSON.stringify({ type: WebSocketMessageType.CREATE_ROOM, payload: { name: 'Demo' } })
+        JSON.stringify({
+          type: WebSocketMessageType.CREATE_ROOM,
+          payload: { name: 'Demo' },
+        })
       )
     ).toEqual({
       type: WebSocketMessageType.CREATE_ROOM,
@@ -16,7 +19,9 @@ describe('parseIncomingWebSocketMessage', () => {
 
   it('accepts legacy messages without a timestamp', () => {
     expect(
-      parseIncomingWebSocketMessage(JSON.stringify({ type: WebSocketMessageType.PING, payload: {} }))
+      parseIncomingWebSocketMessage(
+        JSON.stringify({ type: WebSocketMessageType.PING, payload: {} })
+      )
     ).toMatchObject({ type: WebSocketMessageType.PING });
   });
 

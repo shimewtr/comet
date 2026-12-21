@@ -50,13 +50,17 @@ export function decodeCursor(
 ): Record<string, AttributeValue> | undefined {
   if (!value) return undefined;
   try {
-    return JSON.parse(Buffer.from(value, 'base64url').toString('utf8'));
+    return JSON.parse(
+      Buffer.from(value, 'base64url').toString('utf8')
+    ) as Record<string, AttributeValue>;
   } catch {
     throw new Error('invalid cursor');
   }
 }
 
-export function parseJsonBody(body: string | undefined): Record<string, unknown> {
+export function parseJsonBody(
+  body: string | undefined
+): Record<string, unknown> {
   const value: unknown = JSON.parse(body ?? '{}');
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
     throw new Error('invalid request body');

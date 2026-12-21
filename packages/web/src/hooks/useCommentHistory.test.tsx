@@ -36,7 +36,9 @@ describe('useCommentHistory', () => {
       );
     });
 
-    expect(result.current.commentHistory.map(({ id }) => id)).toEqual(['accepted']);
+    expect(result.current.commentHistory.map(({ id }) => id)).toEqual([
+      'accepted',
+    ]);
 
     act(() => result.current.clearCommentHistory());
     expect(result.current.commentHistory).toEqual([]);
@@ -57,6 +59,9 @@ describe('useCommentHistory', () => {
       );
     });
 
-    expect(result.current.commentHistory.map(({ id }) => id)).toEqual(['newer', 'older']);
+    expect(result.current.commentHistory.map(({ id }) => id)).toEqual([
+      'newer',
+      'older',
+    ]);
   });
 });

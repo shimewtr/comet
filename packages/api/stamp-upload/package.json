@@ -6,12 +6,17 @@
   "scripts": {
     "build": "node build.js",
     "test": "vitest run src",
-    "clean": "rm -rf dist"
+    "clean": "rm -rf dist",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@comet/shared": "workspace:*"
   },
   "devDependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1165.0",
+    "@aws-sdk/client-s3": "^3.1165.0",
+    "@aws-sdk/lib-dynamodb": "^3.1194.0",
+    "@aws-sdk/s3-request-presigner": "^3.1165.0",
     "@types/aws-lambda": "^8.10.164",
     "@types/node": "^24.0.0",
     "esbuild": "^0.28.2",

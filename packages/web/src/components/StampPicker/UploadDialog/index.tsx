@@ -58,7 +58,10 @@ export function UploadDialog({
 
   return (
     <div className="upload-dialog-overlay" onClick={handleClose}>
-      <div className="upload-dialog-container" onClick={(e) => e.stopPropagation()}>
+      <div
+        className="upload-dialog-container"
+        onClick={(e) => e.stopPropagation()}
+      >
         <SectionBase title="カスタムスタンプを追加" className="upload-dialog">
           <div className="upload-dialog-body">
             <div className="upload-form-group">

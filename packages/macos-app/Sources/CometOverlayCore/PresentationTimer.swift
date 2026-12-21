@@ -50,6 +50,9 @@ public struct PresentationTimer: Equatable, Sendable {
   public static let maximumDurationSeconds = 24 * 60 * 60
   public static let warningThresholdSeconds = 5 * 60
   public static let warningDuration: TimeInterval = 3
+  /// Starting or resuming just above a minute boundary would otherwise flash the warning within
+  /// the first second, which reads as a glitch rather than a reminder.
+  public static let warningGraceDuration: TimeInterval = 10
 
   public private(set) var configuredDurationSeconds: Int
   public private(set) var remainingSeconds: Int
@@ -58,6 +61,7 @@ public struct PresentationTimer: Equatable, Sendable {
 
   private var deadline: Date?
   private var warningUntil: Date?
+  private var warningSuppressedUntil: Date?
 
   public init(durationSeconds: Int = Self.defaultDurationSeconds) {
     let duration = Self.clamped(durationSeconds)
@@ -77,6 +81,7 @@ public struct PresentationTimer: Equatable, Sendable {
       deadline = now.addingTimeInterval(TimeInterval(remainingSeconds))
     }
     warningUntil = nil
+    warningSuppressedUntil = now.addingTimeInterval(Self.warningGraceDuration)
   }
 
   public mutating func pause(at now: Date = Date()) {
@@ -163,6 +168,7 @@ public struct PresentationTimer: Equatable, Sendable {
       currentRemainingSeconds < Self.warningThresholdSeconds,
       currentRemainingSeconds / 60 < previousRemainingSeconds / 60
     else { return }
+    if let warningSuppressedUntil, now < warningSuppressedUntil { return }
     warningUntil = now.addingTimeInterval(Self.warningDuration)
   }
 

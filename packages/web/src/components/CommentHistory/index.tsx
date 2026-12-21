@@ -15,7 +15,7 @@ export function CommentHistory({ comments }: CommentHistoryProps) {
   // （盛り上げモードの同一コメント連投で履歴が埋まらないように）
   const displayComments = comments.filter(
     (comment, index) =>
-      index === 0 || comment.content !== comments[index - 1].content
+      index === 0 || comment.content !== comments[index - 1]?.content
   );
 
   const handleCopy = async (comment: Comment) => {

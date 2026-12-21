@@ -16,7 +16,8 @@
     "synth:dev": "cdk synth --context env=dev",
     "synth:prod": "cdk synth --context env=prod",
     "destroy:dev": "cdk destroy --all --context env=dev --profile ${AWS_PROFILE:?AWS_PROFILE is required}",
-    "destroy:prod": "cdk destroy --all --context env=prod --profile ${AWS_PROFILE:?AWS_PROFILE is required}"
+    "destroy:prod": "cdk destroy --all --context env=prod --profile ${AWS_PROFILE:?AWS_PROFILE is required}",
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
