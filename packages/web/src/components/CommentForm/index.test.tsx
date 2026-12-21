@@ -70,18 +70,22 @@ describe('CommentForm', () => {
     expect(window.localStorage.getItem(STORAGE_KEY)).toBeNull();
   });
 
-  it('hides and shows the preview, remembering the choice', () => {
+  it('hides and shows the preview with a checkbox, remembering the choice', () => {
     const { unmount } = render(<CommentForm onSubmit={vi.fn()} />);
-    const toggle = screen.getByRole('button', { name: 'プレビューを表示' });
-    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+    const hidePreview = () =>
+      screen.getByRole('checkbox', {
+        name: 'プレビューを隠す',
+      }) as HTMLInputElement;
+    expect(hidePreview().checked).toBe(false);
     expect(screen.getByLabelText('コメントのプレビュー')).toBeTruthy();
 
-    fireEvent.click(toggle);
-    expect(toggle.getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(hidePreview());
+    expect(hidePreview().checked).toBe(true);
     expect(screen.queryByLabelText('コメントのプレビュー')).toBeNull();
 
     unmount();
     render(<CommentForm onSubmit={vi.fn()} />);
+    expect(hidePreview().checked).toBe(true);
     expect(screen.queryByLabelText('コメントのプレビュー')).toBeNull();
   });
 
