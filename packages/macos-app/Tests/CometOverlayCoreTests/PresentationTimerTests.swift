@@ -65,7 +65,8 @@ func presentationTimerAdjustmentsKeepRunningAcrossZero() {
 func presentationTimerWarnsAtEveryMinuteBoundaryBelowFiveMinutes() {
   let start = Date(timeIntervalSince1970: 1_000)
   var timer = PresentationTimer(durationSeconds: 301)
-  timer.start(at: start)
+  timer.start(at: start.addingTimeInterval(-60))
+  timer.adjust(by: 60, at: start)
 
   timer.update(at: start.addingTimeInterval(1))
   #expect(timer.remainingSeconds == 300)
@@ -84,15 +85,62 @@ func presentationTimerWarnsAtEveryMinuteBoundaryBelowFiveMinutes() {
 @Test
 func presentationTimerClearsMinuteWarningWhenTimeIsAddedAboveFiveMinutes() {
   let start = Date(timeIntervalSince1970: 1_000)
-  var timer = PresentationTimer(durationSeconds: 301)
+  var timer = PresentationTimer(durationSeconds: 311)
   timer.start(at: start)
-  timer.update(at: start.addingTimeInterval(2))
-  #expect(timer.snapshot(at: start.addingTimeInterval(2)).attention == .minuteWarning)
+  timer.update(at: start.addingTimeInterval(12))
+  #expect(timer.snapshot(at: start.addingTimeInterval(12)).attention == .minuteWarning)
 
-  timer.adjust(by: 60, at: start.addingTimeInterval(2))
+  timer.adjust(by: 60, at: start.addingTimeInterval(12))
 
   #expect(timer.remainingSeconds == 359)
-  #expect(timer.snapshot(at: start.addingTimeInterval(2)).attention == .normal)
+  #expect(timer.snapshot(at: start.addingTimeInterval(12)).attention == .normal)
+}
+
+@Test
+func presentationTimerDoesNotWarnRightAfterStartingOnAMinuteBoundary() {
+  let start = Date(timeIntervalSince1970: 1_000)
+  var timer = PresentationTimer(durationSeconds: 180)
+  timer.start(at: start)
+
+  for elapsed in stride(from: 0.2, through: 9.8, by: 0.2) {
+    let now = start.addingTimeInterval(elapsed)
+    timer.update(at: now)
+    #expect(timer.snapshot(at: now).attention == .normal)
+  }
+
+  timer.update(at: start.addingTimeInterval(60))
+  #expect(timer.remainingSeconds == 120)
+  timer.update(at: start.addingTimeInterval(61))
+  #expect(timer.remainingSeconds == 119)
+  #expect(timer.snapshot(at: start.addingTimeInterval(61)).attention == .minuteWarning)
+}
+
+@Test
+func presentationTimerWarnsOnceTheStartGracePeriodHasPassed() {
+  let start = Date(timeIntervalSince1970: 1_000)
+  var timer = PresentationTimer(durationSeconds: 190)
+  timer.start(at: start)
+
+  timer.update(at: start.addingTimeInterval(10))
+  #expect(timer.remainingSeconds == 180)
+  timer.update(at: start.addingTimeInterval(11))
+  #expect(timer.remainingSeconds == 179)
+  #expect(timer.snapshot(at: start.addingTimeInterval(11)).attention == .minuteWarning)
+}
+
+@Test
+func presentationTimerDoesNotWarnRightAfterResuming() {
+  let start = Date(timeIntervalSince1970: 1_000)
+  var timer = PresentationTimer(durationSeconds: 200)
+  timer.start(at: start)
+  timer.pause(at: start.addingTimeInterval(20))
+  #expect(timer.remainingSeconds == 180)
+
+  let resumed = start.addingTimeInterval(500)
+  timer.start(at: resumed)
+  timer.update(at: resumed.addingTimeInterval(1))
+  #expect(timer.remainingSeconds == 179)
+  #expect(timer.snapshot(at: resumed.addingTimeInterval(1)).attention == .normal)
 }
 
 @Test
@@ -126,16 +174,16 @@ func presentationTimerDoesNotAnimateWhenAdjustedWhileStoppedOrPaused() {
   #expect(timer.remainingSeconds == 0)
   #expect(timer.snapshot(at: start).attention == .normal)
 
-  timer.adjust(by: 301, at: start)
+  timer.adjust(by: 311, at: start)
   timer.start(at: start)
-  timer.update(at: start.addingTimeInterval(2))
-  #expect(timer.snapshot(at: start.addingTimeInterval(2)).attention == .minuteWarning)
+  timer.update(at: start.addingTimeInterval(12))
+  #expect(timer.snapshot(at: start.addingTimeInterval(12)).attention == .minuteWarning)
 
-  timer.pause(at: start.addingTimeInterval(2))
-  timer.adjust(by: -60, at: start.addingTimeInterval(2))
+  timer.pause(at: start.addingTimeInterval(12))
+  timer.adjust(by: -60, at: start.addingTimeInterval(12))
   #expect(timer.status == .paused)
   #expect(timer.remainingSeconds == 239)
-  #expect(timer.snapshot(at: start.addingTimeInterval(2)).attention == .normal)
+  #expect(timer.snapshot(at: start.addingTimeInterval(12)).attention == .normal)
 }
 
 @Test
