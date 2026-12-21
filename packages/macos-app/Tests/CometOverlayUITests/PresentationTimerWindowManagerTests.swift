@@ -86,3 +86,49 @@ func timerCardSizePreservesTheGlowInsetForEveryState() {
     )
   }
 }
+
+@Test
+func timerHoverAreaMatchesTheDrawnCardInsteadOfTheWindow() {
+  let normal = PresentationTimerSnapshot(
+    status: .running,
+    remainingSeconds: 600,
+    attention: .normal
+  )
+  let windowFrame = CGRect(
+    origin: CGPoint(x: 400, y: 600),
+    size: PresentationTimerWindowMetrics.expandedSize
+  )
+  let cardSize = PresentationTimerWindowMetrics.cardSize(for: normal, isHovered: true)
+  let inset = PresentationTimerWindowMetrics.effectInset
+
+  let card = PresentationTimerWindowMetrics.cardFrame(
+    inWindowFrame: windowFrame,
+    cardSize: cardSize
+  )
+
+  #expect(card == windowFrame.insetBy(dx: inset, dy: inset))
+  #expect(card.contains(CGPoint(x: windowFrame.midX, y: windowFrame.midY)))
+  #expect(!card.contains(CGPoint(x: windowFrame.minX + inset / 2, y: windowFrame.midY)))
+  #expect(!card.contains(CGPoint(x: windowFrame.midX, y: windowFrame.minY + inset / 2)))
+}
+
+@Test
+func compactTimerCardStaysAtTheTopCenterOfAnExpandedWindow() {
+  let normal = PresentationTimerSnapshot(
+    status: .running,
+    remainingSeconds: 600,
+    attention: .normal
+  )
+  let windowFrame = CGRect(
+    origin: .zero,
+    size: PresentationTimerWindowMetrics.expandedSize
+  )
+  let compactCard = PresentationTimerWindowMetrics.cardFrame(
+    inWindowFrame: windowFrame,
+    cardSize: PresentationTimerWindowMetrics.cardSize(for: normal, isHovered: false)
+  )
+
+  #expect(compactCard.midX == windowFrame.midX)
+  #expect(compactCard.maxY == windowFrame.maxY - PresentationTimerWindowMetrics.effectInset)
+  #expect(compactCard.height < windowFrame.height / 2)
+}
