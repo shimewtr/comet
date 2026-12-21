@@ -213,7 +213,7 @@ export function searchStamps(
 }
 
 /** 一覧に並べる絵文字の種類。順番と見出しは emoji-picker-react の標準に合わせる */
-export const EMOJI_CATEGORIES = [
+const EMOJI_CATEGORIES = [
   { key: 'smileys_people', label: 'スマイリー・人', icon: '😀' },
   { key: 'animals_nature', label: '動物・自然', icon: '🐻' },
   { key: 'food_drink', label: '食べ物・飲み物', icon: '🍔' },

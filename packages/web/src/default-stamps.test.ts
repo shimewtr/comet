@@ -37,7 +37,7 @@ describe('default-stamps', () => {
   it('fills the rest with emoji when custom stamps are few', () => {
     const defaults = buildDefaultStamps([custom(0)]);
     expect(defaults).toHaveLength(40);
-    expect(defaults[28].id).toBe('stamp-0');
+    expect(defaults[28]?.id).toBe('stamp-0');
     expect(defaults.filter((stamp) => stamp.id.startsWith('emoji-'))).toEqual(
       DEFAULT_EMOJI_STAMPS.slice(0, 39)
     );

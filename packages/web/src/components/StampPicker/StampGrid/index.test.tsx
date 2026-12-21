@@ -70,7 +70,7 @@ describe('StampGrid send feedback', () => {
           call[1] && (call[1] as KeyframeAnimationOptions).duration === 180
       );
     expect(pressCalls).toHaveLength(2);
-    expect(pressCalls[1].call).toEqual([
+    expect(pressCalls[1]?.call).toEqual([
       [
         { transform: 'scale(1)' },
         { transform: 'scale(0.9)', offset: 0.45 },
@@ -79,7 +79,9 @@ describe('StampGrid send feedback', () => {
       { duration: 180, easing: 'ease-out' },
     ]);
     // 2 回目の押下で、1 回目の沈み込みを止めて先頭から再生する
-    expect(animations[pressCalls[0].index].cancel).toHaveBeenCalledOnce();
+    expect(
+      animations[pressCalls[0]?.index ?? -1]?.cancel
+    ).toHaveBeenCalledOnce();
     expect(onSelect).toHaveBeenCalledTimes(2);
   });
 
@@ -104,8 +106,8 @@ describe('StampGrid send feedback', () => {
 
     const flies = document.querySelectorAll('.stamp-fly');
     expect(flies).toHaveLength(2);
-    expect(flies[0].textContent).toBe('👏');
-    expect(flies[0].getAttribute('aria-hidden')).toBe('true');
+    expect(flies[0]?.textContent).toBe('👏');
+    expect(flies[0]?.getAttribute('aria-hidden')).toBe('true');
 
     // 浮かび上がりが終わったら分身を消す
     animations.forEach((animation) =>
