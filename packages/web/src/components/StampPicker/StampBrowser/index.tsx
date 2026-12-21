@@ -64,8 +64,8 @@ function StarTabIcon() {
 function CometTabIcon() {
   return (
     <DrawnTabIcon>
-      <path d="M16.4 3.8L6.79 10.76A1.9 1.9 0 1 0 9.44 13.41z" />
-      <path d="M16.66 8.04A7 7 0 1 1 12.16 3.54" />
+      <path d="M15.21 4.99L7.39 10.66A1.55 1.55 0 1 0 9.54 12.81z" />
+      <path d="M15.42 8.44A5.7 5.7 0 1 1 11.76 4.78" />
     </DrawnTabIcon>
   );
 }
