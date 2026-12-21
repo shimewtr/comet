@@ -80,11 +80,13 @@ describe('useWebSocketConnection', () => {
     const onOpen = vi.fn();
     const onFailed = vi.fn();
     const subscribe = vi.fn(() => [vi.fn()]);
-    mocks.loadRuntimeConfig.mockResolvedValue({ websocketUrl: 'wss://example.test' });
+    mocks.loadRuntimeConfig.mockResolvedValue({
+      websocketUrl: 'wss://example.test',
+    });
 
     const { result } = renderHook(() =>
       useWebSocketConnection({
-        socketRef: { current: null } as never,
+        socketRef: { current: null },
         setError: vi.fn(),
         onOpen,
         onFailed,

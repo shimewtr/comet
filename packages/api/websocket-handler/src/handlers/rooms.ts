@@ -14,7 +14,12 @@ import {
   moveConnectionToRoom,
 } from '../repositories/connections';
 import { getRecentComments } from '../repositories/history';
-import { createRoom, getActiveRoom, getActiveRooms, touchRoom } from '../repositories/rooms';
+import {
+  createRoom,
+  getActiveRoom,
+  getActiveRooms,
+  touchRoom,
+} from '../repositories/rooms';
 import { MessageContext } from './context';
 
 export function createRoomHandlers(
@@ -35,17 +40,26 @@ export function createRoomHandlers(
       );
     },
     async list() {
-      await context.sendToRequester<RoomListPayload>(WebSocketMessageType.ROOM_LIST, {
-        rooms: [GLOBAL_ROOM, ...(await getActiveRooms())],
-      });
+      await context.sendToRequester<RoomListPayload>(
+        WebSocketMessageType.ROOM_LIST,
+        {
+          rooms: [GLOBAL_ROOM, ...(await getActiveRooms())],
+        }
+      );
     },
     async create(payload: unknown) {
-      const name = normalizeRoomName(isRecord(payload) ? payload.name : undefined);
+      const name = normalizeRoomName(
+        isRecord(payload) ? payload.name : undefined
+      );
       if (!name) {
-        await context.sendToRequester<ErrorPayload>(WebSocketMessageType.ERROR, {
-          code: 'INVALID_ROOM_NAME',
-          message: 'Room name must be 1-50 characters without control characters',
-        });
+        await context.sendToRequester<ErrorPayload>(
+          WebSocketMessageType.ERROR,
+          {
+            code: 'INVALID_ROOM_NAME',
+            message:
+              'Room name must be 1-50 characters without control characters',
+          }
+        );
         return;
       }
       const room = await createRoom(name);
@@ -60,7 +74,11 @@ export function createRoomHandlers(
         { room },
         room.id
       );
-      await context.sendToRequester(WebSocketMessageType.POLL_STATE, { poll: await currentPoll(room.id) }, room.id);
+      await context.sendToRequester(
+        WebSocketMessageType.POLL_STATE,
+        { poll: await currentPoll(room.id) },
+        room.id
+      );
     },
     async join(payload: unknown) {
       const roomId = isRecord(payload) ? payload.roomId : undefined;
@@ -71,14 +89,21 @@ export function createRoomHandlers(
           { room: GLOBAL_ROOM },
           GLOBAL_ROOM_ID
         );
-        await context.sendToRequester(WebSocketMessageType.POLL_STATE, { poll: await currentPoll(GLOBAL_ROOM_ID) }, GLOBAL_ROOM_ID);
+        await context.sendToRequester(
+          WebSocketMessageType.POLL_STATE,
+          { poll: await currentPoll(GLOBAL_ROOM_ID) },
+          GLOBAL_ROOM_ID
+        );
         return;
       }
       if (typeof roomId !== 'string') {
-        await context.sendToRequester<ErrorPayload>(WebSocketMessageType.ERROR, {
-          code: 'INVALID_MESSAGE',
-          message: 'roomId is required',
-        });
+        await context.sendToRequester<ErrorPayload>(
+          WebSocketMessageType.ERROR,
+          {
+            code: 'INVALID_MESSAGE',
+            message: 'roomId is required',
+          }
+        );
         return;
       }
       const room = await touchRoom(roomId);
@@ -92,7 +117,11 @@ export function createRoomHandlers(
         { room },
         room.id
       );
-      await context.sendToRequester(WebSocketMessageType.POLL_STATE, { poll: await currentPoll(room.id) }, room.id);
+      await context.sendToRequester(
+        WebSocketMessageType.POLL_STATE,
+        { poll: await currentPoll(room.id) },
+        room.id
+      );
     },
   };
 }

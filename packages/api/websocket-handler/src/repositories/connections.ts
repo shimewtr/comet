@@ -14,7 +14,9 @@ interface ConnectionRecord {
   participantKey?: string;
 }
 
-async function getConnectionRecords(connectionId: string): Promise<ConnectionRecord[]> {
+async function getConnectionRecords(
+  connectionId: string
+): Promise<ConnectionRecord[]> {
   const result = await client.send(
     new QueryCommand({
       TableName: tables.connections,
@@ -53,7 +55,9 @@ export async function saveConnection(
 }
 
 export async function removeConnection(connectionId: string): Promise<void> {
-  const memberships = (await getConnectionRecords(connectionId)).map((record) => record.roomId);
+  const memberships = (await getConnectionRecords(connectionId)).map(
+    (record) => record.roomId
+  );
   await Promise.all(
     memberships.map((roomId) =>
       client.send(
@@ -66,18 +70,26 @@ export async function removeConnection(connectionId: string): Promise<void> {
   );
 }
 
-export async function getConnectionParticipantKey(connectionId: string): Promise<string | null> {
+export async function getConnectionParticipantKey(
+  connectionId: string
+): Promise<string | null> {
   return (await getConnectionRecords(connectionId))[0]?.participantKey ?? null;
 }
 
 export async function getConnectionRoom(connectionId: string): Promise<string> {
-  const memberships = (await getConnectionRecords(connectionId)).map((record) => record.roomId);
-  if (memberships.length === 1) return memberships[0];
+  const memberships = (await getConnectionRecords(connectionId)).map(
+    (record) => record.roomId
+  );
+  const [only, ...others] = memberships;
+  if (only !== undefined && others.length === 0) return only;
   await moveConnectionToRoom(connectionId, GLOBAL_ROOM_ID);
   return GLOBAL_ROOM_ID;
 }
 
-export async function moveConnectionToRoom(connectionId: string, roomId: string): Promise<void> {
+export async function moveConnectionToRoom(
+  connectionId: string,
+  roomId: string
+): Promise<void> {
   const records = await getConnectionRecords(connectionId);
   const memberships = records.map((record) => record.roomId);
   if (memberships.length === 1 && memberships[0] === roomId) return;
@@ -100,7 +112,9 @@ export async function moveConnectionToRoom(connectionId: string, roomId: string)
               connectionId,
               roomId,
               connectedAt: now,
-              ...(records[0]?.participantKey ? { participantKey: records[0].participantKey } : {}),
+              ...(records[0]?.participantKey
+                ? { participantKey: records[0].participantKey }
+                : {}),
               ttl,
             }),
           },

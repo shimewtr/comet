@@ -21,21 +21,38 @@ describe('aggregateEvents', () => {
       {
         type: 'comment',
         timestamp: 1_001,
-        comment: { id: 'c1', content: 'hello', timestamp: 1_001, style: { color: '#fff', size: 'medium' } },
+        comment: {
+          id: 'c1',
+          content: 'hello',
+          timestamp: 1_001,
+          style: { color: '#fff', size: 'medium' },
+        },
       },
       {
         type: 'stamp',
         timestamp: 1_002,
-        stamp: { id: 's1', timestamp: 1_002, stamp: { id: 'like', name: '👍', imageUrl: '', category: 'reaction' } },
+        stamp: {
+          id: 's1',
+          timestamp: 1_002,
+          stamp: { id: 'like', name: '👍', imageUrl: '', category: 'reaction' },
+        },
       },
     ];
     const [bucket] = aggregateEvents(events, 1_000, 2_000, 1_000);
-    expect(bucket).toMatchObject({ totalCount: 2, commentCount: 1, stampCount: 1 });
-    expect(bucket.sampleComments[0].content).toBe('hello');
-    expect(bucket.popularStamps[0].count).toBe(1);
-    expect(bucket.popularItems).toEqual([
+    expect(bucket).toMatchObject({
+      totalCount: 2,
+      commentCount: 1,
+      stampCount: 1,
+    });
+    expect(bucket?.sampleComments[0]?.content).toBe('hello');
+    expect(bucket?.popularStamps[0]?.count).toBe(1);
+    expect(bucket?.popularItems).toEqual([
       { type: 'comment', content: 'hello', count: 1 },
-      { type: 'stamp', stamp: { id: 'like', name: '👍', imageUrl: '', category: 'reaction' }, count: 1 },
+      {
+        type: 'stamp',
+        stamp: { id: 'like', name: '👍', imageUrl: '', category: 'reaction' },
+        count: 1,
+      },
     ]);
   });
 });

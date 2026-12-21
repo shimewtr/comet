@@ -55,7 +55,7 @@ function clearSuggestedEmojis() {
  * スタンプが0件でもセクションとタブを出し続けるため、CSSで非表示にする
  * プレースホルダーを常に1件混ぜておく（style.scss の .epr-emoji[data-unified] 参照）
  */
-export const CUSTOM_PLACEHOLDER_ID = '__custom_placeholder__';
+const CUSTOM_PLACEHOLDER_ID = '__custom_placeholder__';
 const CUSTOM_PLACEHOLDER = {
   id: CUSTOM_PLACEHOLDER_ID,
   // names が空だとライブラリ側の aria-label 生成で落ちるため、

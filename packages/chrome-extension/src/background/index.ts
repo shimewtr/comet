@@ -1,6 +1,7 @@
 /**
  * Background Service Worker
  */
+import { isRecord, parseExtensionMessage } from '../messages';
 
 const AUTH_REFRESH_ALARM = 'comet-auth-refresh';
 
@@ -15,7 +16,7 @@ async function openAuthPage(active: boolean): Promise<void> {
 }
 
 function scheduleAuthRefresh(expiresAt: number): void {
-  chrome.alarms.create(AUTH_REFRESH_ALARM, {
+  void chrome.alarms.create(AUTH_REFRESH_ALARM, {
     when: Math.max(Date.now() + 60_000, expiresAt - 60_000),
   });
 }
@@ -25,7 +26,7 @@ chrome.runtime.onInstalled.addListener((details) => {
     console.log('Comet: Extension installed');
 
     // 初期設定
-    chrome.storage.sync.set({
+    void chrome.storage.sync.set({
       enabled: true,
       websocketUrl: '',
     });
@@ -34,46 +35,49 @@ chrome.runtime.onInstalled.addListener((details) => {
   }
 });
 
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (message?.type === 'START_AUTH') {
-    void openAuthPage(true)
-      .then(() => sendResponse({ success: true }))
-      .catch((error) =>
-        sendResponse({
-          success: false,
-          error:
-            error instanceof Error
-              ? error.message
-              : 'Failed to start authentication',
-        })
-      );
+chrome.runtime.onMessage.addListener(
+  (message: unknown, sender, sendResponse) => {
+    const request = parseExtensionMessage(message);
+    if (request?.type === 'START_AUTH') {
+      void openAuthPage(true)
+        .then(() => sendResponse({ success: true }))
+        .catch((error: unknown) =>
+          sendResponse({
+            success: false,
+            error:
+              error instanceof Error
+                ? error.message
+                : 'Failed to start authentication',
+          })
+        );
+      return true;
+    }
+
+    if (request?.type !== 'CAPTURE_VISIBLE_TAB') return false;
+
+    if (!sender.tab?.windowId) {
+      sendResponse({ success: false, error: 'Active tab is unavailable' });
+      return false;
+    }
+
+    chrome.tabs.captureVisibleTab(
+      sender.tab.windowId,
+      { format: 'jpeg', quality: 65 },
+      (dataUrl) => {
+        const error = chrome.runtime.lastError;
+        if (error || !dataUrl) {
+          sendResponse({
+            success: false,
+            error: error?.message ?? 'Capture failed',
+          });
+        } else {
+          sendResponse({ success: true, dataUrl });
+        }
+      }
+    );
     return true;
   }
-
-  if (message?.type !== 'CAPTURE_VISIBLE_TAB') return false;
-
-  if (!sender.tab?.windowId) {
-    sendResponse({ success: false, error: 'Active tab is unavailable' });
-    return false;
-  }
-
-  chrome.tabs.captureVisibleTab(
-    sender.tab.windowId,
-    { format: 'jpeg', quality: 65 },
-    (dataUrl) => {
-      const error = chrome.runtime.lastError;
-      if (error || !dataUrl) {
-        sendResponse({
-          success: false,
-          error: error?.message ?? 'Capture failed',
-        });
-      } else {
-        sendResponse({ success: true, dataUrl });
-      }
-    }
-  );
-  return true;
-});
+);
 
 chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name !== AUTH_REFRESH_ALARM) return;
@@ -88,8 +92,9 @@ chrome.alarms.onAlarm.addListener((alarm) => {
  * 完全に同じoriginからのメッセージだけを受理する。
  */
 chrome.runtime.onMessageExternal.addListener(
-  (message, sender, sendResponse) => {
-    if (message?.type !== 'COMET_AUTH_TOKEN') return false;
+  (message: unknown, sender, sendResponse) => {
+    if (!isRecord(message) || message.type !== 'COMET_AUTH_TOKEN') return false;
+    const { token, expiresAt } = message;
 
     void (async () => {
       try {
@@ -103,18 +108,18 @@ chrome.runtime.onMessageExternal.addListener(
           throw new Error('Unexpected authentication origin');
         }
         if (
-          typeof message.token !== 'string' ||
-          message.token.length < 20 ||
-          typeof message.expiresAt !== 'number' ||
-          message.expiresAt <= Date.now()
+          typeof token !== 'string' ||
+          token.length < 20 ||
+          typeof expiresAt !== 'number' ||
+          expiresAt <= Date.now()
         ) {
           throw new Error('Invalid authentication ticket');
         }
         await chrome.storage.local.set({
-          authToken: message.token,
-          authTokenExpiresAt: message.expiresAt,
+          authToken: token,
+          authTokenExpiresAt: expiresAt,
         });
-        scheduleAuthRefresh(message.expiresAt);
+        scheduleAuthRefresh(expiresAt);
         sendResponse({ success: true });
         if (sender.tab?.id && sender.tab.active === false) {
           setTimeout(() => void chrome.tabs.remove(sender.tab!.id!), 500);

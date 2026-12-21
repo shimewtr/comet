@@ -106,7 +106,10 @@ function pollResults(
   });
 }
 
-function publicPoll(record: PollRecord, totalVotes = record.totalVotes ?? 0): Poll {
+function publicPoll(
+  record: PollRecord,
+  totalVotes = record.totalVotes ?? 0
+): Poll {
   return {
     id: record.id,
     roomId: record.roomId,
@@ -168,9 +171,7 @@ export function createPollHandlers(context: MessageContext) {
       const input = isRecord(payload) ? payload : {};
       const title = typeof input.title === 'string' ? input.title.trim() : '';
       const controllerId =
-        typeof input.controllerId === 'string'
-          ? input.controllerId.trim()
-          : '';
+        typeof input.controllerId === 'string' ? input.controllerId.trim() : '';
       const durationSeconds = input.durationSeconds;
       const options = normalizedPollOptions(input.options);
       if (
@@ -188,11 +189,21 @@ export function createPollHandlers(context: MessageContext) {
       }
       const startsAt = Date.now();
       const record: PollRecord = {
-        id: generateId(), roomId, controllerId, title, options, status: 'active',
-        startsAt, endsAt: startsAt + durationSeconds * 1000, totalVotes: 0,
+        id: generateId(),
+        roomId,
+        controllerId,
+        title,
+        options,
+        status: 'active',
+        startsAt,
+        endsAt: startsAt + durationSeconds * 1000,
+        totalVotes: 0,
       };
       if (!(await createPoll(record))) {
-        await context.sendError('POLL_ALREADY_ACTIVE', 'A poll is already active in this room');
+        await context.sendError(
+          'POLL_ALREADY_ACTIVE',
+          'A poll is already active in this room'
+        );
         return;
       }
       await context.sendPollState(roomId, publicPoll(record));
@@ -200,7 +211,8 @@ export function createPollHandlers(context: MessageContext) {
     async end(payload: unknown) {
       const roomId = await getConnectionRoom(context.connectionId);
       const input = isRecord(payload) ? payload : {};
-      const pollId = typeof input.pollId === 'string' ? input.pollId : undefined;
+      const pollId =
+        typeof input.pollId === 'string' ? input.pollId : undefined;
       const controllerId =
         typeof input.controllerId === 'string' ? input.controllerId : undefined;
       const record = await getPoll(roomId);
@@ -209,35 +221,60 @@ export function createPollHandlers(context: MessageContext) {
         return;
       }
       if (record.controllerId !== controllerId) {
-        await context.sendError('POLL_FORBIDDEN', 'Only the poll controller can end it');
+        await context.sendError(
+          'POLL_FORBIDDEN',
+          'Only the poll controller can end it'
+        );
         return;
       }
       await context.sendPollState(roomId, await finalizePoll(record));
     },
     async remove(payload: unknown, expectedStatus: 'active' | 'ended') {
       const roomId = await getConnectionRoom(context.connectionId);
-      if (!isRecord(payload) || typeof payload.pollId !== 'string' || typeof payload.controllerId !== 'string') {
-        await context.sendError('POLL_FORBIDDEN', 'Poll cannot be changed by this controller');
+      if (
+        !isRecord(payload) ||
+        typeof payload.pollId !== 'string' ||
+        typeof payload.controllerId !== 'string'
+      ) {
+        await context.sendError(
+          'POLL_FORBIDDEN',
+          'Poll cannot be changed by this controller'
+        );
         return;
       }
-      const removed = await removePoll(roomId, payload.pollId, payload.controllerId, expectedStatus);
+      const removed = await removePoll(
+        roomId,
+        payload.pollId,
+        payload.controllerId,
+        expectedStatus
+      );
       if (!removed) {
-        await context.sendError('POLL_FORBIDDEN', 'Poll cannot be changed by this controller');
+        await context.sendError(
+          'POLL_FORBIDDEN',
+          'Poll cannot be changed by this controller'
+        );
         return;
       }
       await context.sendPollState(roomId, null);
     },
     async recordStampVote(roomId: string, stampEmojiId: string) {
       const poll = await getPoll(roomId);
-      const option = poll?.status === 'active'
-        ? poll.options.find((candidate) => normalizedEmojiId(candidate.emojiId) === normalizedEmojiId(stampEmojiId))
-        : undefined;
+      const option =
+        poll?.status === 'active'
+          ? poll.options.find(
+              (candidate) =>
+                normalizedEmojiId(candidate.emojiId) ===
+                normalizedEmojiId(stampEmojiId)
+            )
+          : undefined;
       if (!poll || !option) return;
       if (poll.endsAt <= Date.now()) {
         await context.sendPollState(roomId, await finalizePoll(poll));
         return;
       }
-      const participantKey = await getConnectionParticipantKey(context.connectionId);
+      const participantKey = await getConnectionParticipantKey(
+        context.connectionId
+      );
       if (!participantKey) return;
       const voterKey = createHash('sha256')
         .update(`${poll.id}:${participantKey}`)
@@ -245,7 +282,9 @@ export function createPollHandlers(context: MessageContext) {
         // associated with the same browser after this refactoring.
         .update(`${poll.id}:${participantKey}`)
         .digest('hex');
-      if (await recordPollVote(roomId, poll.id, voterKey, option.id, Date.now())) {
+      if (
+        await recordPollVote(roomId, poll.id, voterKey, option.id, Date.now())
+      ) {
         const votes = await getPollVotes(poll.id);
         await context.sendPollState(roomId, publicPoll(poll, votes.length));
       }

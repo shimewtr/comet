@@ -32,7 +32,11 @@ vi.mock('./useRoomSession', () => ({
 }));
 
 vi.mock('./useWebSocketConnection', () => ({
-  useWebSocketConnection: ({ socketRef }: { socketRef: { current: unknown } }) => {
+  useWebSocketConnection: ({
+    socketRef,
+  }: {
+    socketRef: { current: unknown };
+  }) => {
     socketRef.current = { sendWhenOpen: mocks.sendWhenOpen };
     return { isConnected: true };
   },
@@ -63,7 +67,9 @@ describe('useWebSocket', () => {
         style: { color: '#fff', size: 'medium' },
       })
     ).resolves.toBe(true);
-    await expect(result.current.sendStamp(stamp, { x: 0.25, y: 0.5 })).resolves.toBe(true);
+    await expect(
+      result.current.sendStamp(stamp, { x: 0.25, y: 0.5 })
+    ).resolves.toBe(true);
 
     expect(mocks.sendWhenOpen).toHaveBeenNthCalledWith(
       1,

@@ -57,7 +57,7 @@ export const DEFAULT_PALETTE: readonly PaletteEntry[] = [
 
 const EMOJI_ID_PATTERN = /^emoji-[0-9a-f]+(-[0-9a-f]+)*$/;
 
-export function isEmojiEntry(entry: PaletteEntry): boolean {
+function isEmojiEntry(entry: PaletteEntry): boolean {
   return EMOJI_ID_PATTERN.test(entry.id);
 }
 
@@ -98,6 +98,7 @@ export function movePaletteEntry(
   if (from < 0 || to < 0 || from === to) return [...entries];
   const next = [...entries];
   const [moved] = next.splice(from, 1);
+  if (!moved) return next;
   next.splice(to, 0, moved);
   return next;
 }
@@ -122,7 +123,7 @@ function isPalette(value: unknown): value is PaletteEntry[] {
 export function isDefaultPalette(entries: readonly PaletteEntry[]): boolean {
   return (
     entries.length === DEFAULT_PALETTE.length &&
-    entries.every((entry, index) => entry.id === DEFAULT_PALETTE[index].id)
+    entries.every((entry, index) => entry.id === DEFAULT_PALETTE[index]?.id)
   );
 }
 

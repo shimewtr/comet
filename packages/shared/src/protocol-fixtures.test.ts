@@ -10,6 +10,7 @@ import {
   WebSocketMessage,
   WebSocketMessageType,
 } from './types/index.js';
+import { parseIncomingWebSocketMessage } from './utils/websocket.js';
 
 interface ProtocolFixtures {
   comment: WebSocketMessage<NewCommentPayload>;
@@ -27,6 +28,14 @@ const fixtures = JSON.parse(
 ) as ProtocolFixtures;
 
 describe('WebSocket protocol fixtures', () => {
+  it('contains only messages that the shared parser accepts unchanged', () => {
+    for (const fixture of Object.values(fixtures)) {
+      expect(parseIncomingWebSocketMessage(JSON.stringify(fixture))).toEqual(
+        fixture
+      );
+    }
+  });
+
   it('covers the comment and stamp payloads used by renderers', () => {
     expect(fixtures.comment.type).toBe(WebSocketMessageType.NEW_COMMENT);
     expect(fixtures.comment.payload.comment).toMatchObject({

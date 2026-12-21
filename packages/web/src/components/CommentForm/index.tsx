@@ -59,6 +59,12 @@ const COLOR_OPTIONS = (
   label: COLOR_LABELS[name],
   swatch: value,
 }));
+function pickRandom<T>(items: readonly T[]): T {
+  const item = items[Math.floor(Math.random() * items.length)];
+  if (item === undefined) throw new Error('pickRandom needs a non-empty list');
+  return item;
+}
+
 const SIZE_OPTIONS = COMMENT_SIZE_OPTIONS.map((value) => ({
   value,
   label: SIZE_LABELS[value],
@@ -134,26 +140,15 @@ export function CommentForm({ onSubmit, disabled = false }: CommentFormProps) {
     }, 250);
   };
 
-  const getRandomColor = (): string => {
-    const colors = Object.values(COMMENT_COLORS);
-    return colors[Math.floor(Math.random() * colors.length)];
-  };
+  const getRandomColor = (): string =>
+    pickRandom(Object.values(COMMENT_COLORS));
 
-  const getRandomSize = (): CommentSize => {
-    return COMMENT_SIZE_OPTIONS[
-      Math.floor(Math.random() * COMMENT_SIZE_OPTIONS.length)
-    ];
-  };
+  const getRandomSize = (): CommentSize => pickRandom(COMMENT_SIZE_OPTIONS);
 
-  const getRandomSpeed = (): SpeedOption => {
-    return SPEED_OPTIONS[Math.floor(Math.random() * SPEED_OPTIONS.length)];
-  };
+  const getRandomSpeed = (): SpeedOption => pickRandom(SPEED_OPTIONS);
 
-  const getRandomAnimation = (): CommentAnimation => {
-    return COMMENT_ANIMATIONS[
-      Math.floor(Math.random() * COMMENT_ANIMATIONS.length)
-    ];
-  };
+  const getRandomAnimation = (): CommentAnimation =>
+    pickRandom(COMMENT_ANIMATIONS);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

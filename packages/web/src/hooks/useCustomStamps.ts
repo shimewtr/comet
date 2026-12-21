@@ -35,8 +35,8 @@ export function useCustomStamps() {
         headers: await authHeaders(),
       });
       if (response.ok) {
-        const data = await response.json();
-        setCustomStamps(data.stamps || []);
+        const data = (await response.json()) as { stamps?: Stamp[] };
+        setCustomStamps(data.stamps ?? []);
       } else {
         console.error('Failed to fetch custom stamps:', response.status);
       }
@@ -51,7 +51,7 @@ export function useCustomStamps() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetchCustomStamps(controller.signal);
+    void fetchCustomStamps(controller.signal);
     return () => controller.abort();
   }, [fetchCustomStamps]);
 
@@ -91,7 +91,10 @@ export function useCustomStamps() {
           );
         }
 
-        const { uploadUrl, stampId } = await response.json();
+        const { uploadUrl, stampId } = (await response.json()) as {
+          uploadUrl: string;
+          stampId: string;
+        };
 
         const uploadResponse = await fetch(uploadUrl, {
           method: 'PUT',

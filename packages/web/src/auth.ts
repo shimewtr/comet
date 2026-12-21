@@ -20,7 +20,9 @@ let configPromise: Promise<RuntimeConfig> | null = null;
 export function loadRuntimeConfig(): Promise<RuntimeConfig> {
   if (!configPromise) {
     configPromise = fetch('/comet-config.json', { cache: 'no-store' })
-      .then((response) => (response.ok ? response.json() : {}))
+      .then((response): Promise<RuntimeConfig> | RuntimeConfig =>
+        response.ok ? (response.json() as Promise<RuntimeConfig>) : {}
+      )
       .catch(() => ({}));
   }
   return configPromise;
@@ -49,7 +51,7 @@ export async function getAuthTicket(): Promise<AuthTicket | null> {
       console.error('Failed to get auth token:', response.status);
       return null;
     }
-    const data = await response.json();
+    const data = (await response.json()) as Partial<AuthTicket>;
     if (typeof data.token !== 'string') return null;
     cachedTicket = {
       token: data.token,

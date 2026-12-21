@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { Comment } from '@comet/shared';
-import { MAX_COMMENT_HISTORY, mergeCommentHistory } from './websocket-session-utils';
+import {
+  MAX_COMMENT_HISTORY,
+  mergeCommentHistory,
+} from './websocket-session-utils';
 
 function comment(id: string, timestamp: number): Comment {
   return {
@@ -22,7 +25,10 @@ describe('mergeCommentHistory', () => {
     ]);
 
     expect(result).toHaveLength(MAX_COMMENT_HISTORY);
-    expect(result.slice(0, 2).map(({ id }) => id)).toEqual(['previous-0', 'new']);
+    expect(result.slice(0, 2).map(({ id }) => id)).toEqual([
+      'previous-0',
+      'new',
+    ]);
     expect(result.filter(({ id }) => id === 'previous-0')).toHaveLength(1);
   });
 });

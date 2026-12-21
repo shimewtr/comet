@@ -38,5 +38,10 @@ export function useCommentHistory(roomIdRef: MutableRefObject<string | null>) {
     [roomIdRef]
   );
 
-  return { commentHistory, clearCommentHistory, handleNewComment, handleHistory };
+  return {
+    commentHistory,
+    clearCommentHistory,
+    handleNewComment,
+    handleHistory,
+  };
 }

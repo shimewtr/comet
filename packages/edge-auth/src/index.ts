@@ -61,7 +61,7 @@ interface EdgeConfig {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const config: EdgeConfig = require('./config.json');
+const config = require('./config.json') as EdgeConfig;
 
 const SESSION_COOKIE = 'comet_session';
 const TXN_COOKIE = 'comet_txn';
@@ -284,7 +284,7 @@ async function handleCallback(
       issuer: config.issuer,
       audience: config.clientId,
     });
-    claims = payload as typeof claims;
+    claims = payload;
   } catch (error) {
     console.error('ID token verification failed:', error);
     return jsonResponse(401, { error: 'Invalid ID token' });
@@ -478,7 +478,9 @@ async function refreshDesktopTicket(
 export const handler = async (
   event: CloudFrontRequestEvent
 ): Promise<CloudFrontRequestResult> => {
-  const request = event.Records[0].cf.request;
+  const record = event.Records[0];
+  if (!record) throw new Error('CloudFront event has no records');
+  const request = record.cf.request;
   const host = request.headers.host?.[0]?.value ?? '';
   const cookies = parseCookies(request.headers);
 

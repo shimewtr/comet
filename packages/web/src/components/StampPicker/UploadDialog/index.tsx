@@ -9,7 +9,12 @@ interface UploadDialogProps {
   uploading: boolean;
 }
 
-export function UploadDialog({ isOpen, onClose, onUpload, uploading }: UploadDialogProps) {
+export function UploadDialog({
+  isOpen,
+  onClose,
+  onUpload,
+  uploading,
+}: UploadDialogProps) {
   const [uploadName, setUploadName] = useState('');
   const [uploadFile, setUploadFile] = useState<File | null>(null);
 
@@ -50,7 +55,10 @@ export function UploadDialog({ isOpen, onClose, onUpload, uploading }: UploadDia
 
   return (
     <div className="upload-dialog-overlay" onClick={handleClose}>
-      <div className="upload-dialog-container" onClick={(e) => e.stopPropagation()}>
+      <div
+        className="upload-dialog-container"
+        onClick={(e) => e.stopPropagation()}
+      >
         <SectionBase title="カスタムスタンプを追加" className="upload-dialog">
           <div className="upload-dialog-body">
             <div className="upload-form-group">

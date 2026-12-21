@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-import 'source-map-support/register';
 import * as cdk from 'aws-cdk-lib';
 import { WebSocketStack } from '../lib/stacks/websocket-stack';
 import { StorageStack } from '../lib/stacks/storage-stack';
@@ -12,7 +11,11 @@ import { physicalNameParts } from '../lib/naming';
 const app = new cdk.App();
 
 // 環境名を取得（dev または prod）
-const envName = app.node.tryGetContext('env') || process.env.ENV_NAME || 'dev';
+const contextEnv: unknown = app.node.tryGetContext('env');
+const envName =
+  (typeof contextEnv === 'string' && contextEnv) ||
+  process.env.ENV_NAME ||
+  'dev';
 
 // AWS環境設定
 const env = {

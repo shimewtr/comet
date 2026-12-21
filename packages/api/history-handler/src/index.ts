@@ -1,17 +1,11 @@
 import type { APIGatewayProxyHandlerV2 } from 'aws-lambda';
-import {
-  DynamoDBClient,
-  QueryCommand,
-} from '@aws-sdk/client-dynamodb';
+import { DynamoDBClient, QueryCommand } from '@aws-sdk/client-dynamodb';
 import { marshall, unmarshall } from '@aws-sdk/util-dynamodb';
 import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { handleCaptureRoute } from './capture-routes.js';
-import type {
-  RoomEvent,
-  RoomHistoryDetail,
-} from '@comet/shared';
-import { toSummary } from './formatters.js';
+import type { RoomEvent, RoomHistoryDetail } from '@comet/shared';
+import { toSummary, type RoomRecord } from './formatters.js';
 import { getCaptures } from './capture-repository.js';
 import { queryAllEvents, queryEventsPage } from './event-repository.js';
 import { getRoom } from './room-repository.js';
@@ -39,20 +33,40 @@ function hasErrorMessage(error: unknown, message: string): boolean {
   return error instanceof Error && error.message === message;
 }
 
-async function buildAnalysis(events: RoomEvent[], from: number, to: number, roomId: string) {
-  const minuteBuckets = aggregateEvents(events, from, to, 60_000).filter((bucket) => bucket.totalCount > 0);
+async function buildAnalysis(
+  events: RoomEvent[],
+  from: number,
+  to: number,
+  roomId: string
+) {
+  const minuteBuckets = aggregateEvents(events, from, to, 60_000).filter(
+    (bucket) => bucket.totalCount > 0
+  );
   const selected = selectPeaks(minuteBuckets);
-  const captures = capturesTable ? (await getCaptures(roomId))
-    .filter((capture) => capture.capturedAt >= from && capture.capturedAt <= to)
-    .sort((a, b) => a.capturedAt - b.capturedAt)
-    .slice(-1000) : [];
-  const signedCaptures = await Promise.all(captures.map(async (capture) => ({
-    capturedAt: capture.capturedAt,
-    imageUrl: await getSignedUrl(s3, new GetObjectCommand({ Bucket: captureBucket, Key: capture.s3Key }), { expiresIn: 900 }),
-  })));
+  const captures = capturesTable
+    ? (await getCaptures(roomId))
+        .filter(
+          (capture) => capture.capturedAt >= from && capture.capturedAt <= to
+        )
+        .sort((a, b) => a.capturedAt - b.capturedAt)
+        .slice(-1000)
+    : [];
+  const signedCaptures = await Promise.all(
+    captures.map(async (capture) => ({
+      capturedAt: capture.capturedAt,
+      imageUrl: await getSignedUrl(
+        s3,
+        new GetObjectCommand({ Bucket: captureBucket, Key: capture.s3Key }),
+        { expiresIn: 900 }
+      ),
+    }))
+  );
   const peaks = selected.map((peak) => {
     const nearest = signedCaptures
-      .map((capture) => ({ capture, distance: Math.abs(capture.capturedAt - peak.start) }))
+      .map((capture) => ({
+        capture,
+        distance: Math.abs(capture.capturedAt - peak.start),
+      }))
       .filter(({ distance }) => distance <= 30_000)
       .sort((a, b) => a.distance - b.distance)[0]?.capture;
     return {
@@ -75,7 +89,13 @@ export const handler: APIGatewayProxyHandlerV2 = async (event) => {
     const roomId = event.pathParameters?.roomId;
     const path = event.rawPath;
     if (method === 'POST' && roomId) {
-      const response = await handleCaptureRoute(path, roomId, event.body, { client, s3, roomsTable, capturesTable, captureBucket });
+      const response = await handleCaptureRoute(path, roomId, event.body, {
+        client,
+        s3,
+        roomsTable,
+        capturesTable,
+        captureBucket,
+      });
       if (response) return response;
     }
     if (method !== 'GET') return json(405, { message: 'Method not allowed' });
@@ -98,7 +118,9 @@ export const handler: APIGatewayProxyHandlerV2 = async (event) => {
         })
       );
       return json(200, {
-        rooms: (result.Items ?? []).map((item) => toSummary(unmarshall(item))),
+        rooms: (result.Items ?? []).map((item) =>
+          toSummary(unmarshall(item) as RoomRecord)
+        ),
         cursor: encodeCursor(result.LastEvaluatedKey),
       });
     }
@@ -132,7 +154,8 @@ export const handler: APIGatewayProxyHandlerV2 = async (event) => {
       });
     }
 
-    const defaultTo = roomValue.expiresAt > Date.now() ? Date.now() : roomValue.lastActiveAt;
+    const defaultTo =
+      roomValue.expiresAt > Date.now() ? Date.now() : roomValue.lastActiveAt;
     const { from, to } = parseRange(
       event.queryStringParameters ?? {},
       roomValue.createdAt,
@@ -153,8 +176,10 @@ export const handler: APIGatewayProxyHandlerV2 = async (event) => {
     return json(200, detail);
   } catch (error: unknown) {
     console.error('History API error:', error);
-    if (hasErrorMessage(error, 'invalid cursor')) return json(400, { message: 'Invalid cursor' });
-    if (hasErrorMessage(error, 'too many events')) return json(413, { message: 'The selected range exceeds 10000 events' });
+    if (hasErrorMessage(error, 'invalid cursor'))
+      return json(400, { message: 'Invalid cursor' });
+    if (hasErrorMessage(error, 'too many events'))
+      return json(413, { message: 'The selected range exceeds 10000 events' });
     return json(500, { message: 'Failed to load room history' });
   }
 };

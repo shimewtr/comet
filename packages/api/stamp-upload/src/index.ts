@@ -1,4 +1,7 @@
-import { APIGatewayProxyHandlerV2, APIGatewayProxyEventV2 } from 'aws-lambda';
+import type {
+  APIGatewayProxyHandlerV2,
+  APIGatewayProxyEventV2,
+} from 'aws-lambda';
 import {
   S3Client,
   PutObjectCommand,
@@ -33,6 +36,16 @@ const PENDING_TTL_SECONDS = 24 * 60 * 60;
 
 type ResponseHeaders = Record<string, string>;
 
+/** スタンプテーブルの1レコード。statusを持たない既存レコードはactive扱い */
+interface StampRecord {
+  id: string;
+  name: string;
+  imageUrl: string;
+  category: string;
+  s3Key?: string;
+  status?: 'pending' | 'active';
+}
+
 /**
  * スタンプ一覧取得ハンドラー
  */
@@ -55,7 +68,7 @@ const handleListStamps = async () => {
     })
   );
 
-  const stamps = (result.Items || []).map((item) => ({
+  const stamps = ((result.Items ?? []) as StampRecord[]).map((item) => ({
     id: item.id,
     name: item.name,
     imageUrl: item.imageUrl,
@@ -84,7 +97,7 @@ const handleDeleteStamp = async (stampId: string) => {
     };
   }
 
-  const stamp = getResult.Item;
+  const stamp = getResult.Item as StampRecord;
 
   // S3から画像を削除
   if (stamp.s3Key) {
@@ -211,7 +224,7 @@ const handleConfirmStamp = async (stampId: string) => {
     return { statusCode: 404, error: 'Stamp not found' };
   }
 
-  const stamp = getResult.Item;
+  const stamp = getResult.Item as StampRecord;
 
   // 既に有効化済みなら冪等に成功を返す
   if (stamp.status === 'active' || stamp.status === undefined) {

@@ -63,11 +63,17 @@ export class HistoryStack extends cdk.Stack {
       apiName: physicalName(this, props.envName, 'history-api'),
       corsPreflight: {
         allowOrigins: ['*'],
-        allowMethods: [apigatewayv2.CorsHttpMethod.GET, apigatewayv2.CorsHttpMethod.POST],
+        allowMethods: [
+          apigatewayv2.CorsHttpMethod.GET,
+          apigatewayv2.CorsHttpMethod.POST,
+        ],
         allowHeaders: ['content-type'],
       },
     });
-    const integration = new HttpLambdaIntegration('HistoryIntegration', handler);
+    const integration = new HttpLambdaIntegration(
+      'HistoryIntegration',
+      handler
+    );
     for (const route of [
       '/history/rooms',
       '/history/rooms/{roomId}',
