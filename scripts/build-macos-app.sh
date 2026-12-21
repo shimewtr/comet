@@ -30,16 +30,20 @@ for required_file in "${INFO_PLIST}" "${ICON_SOURCE}" "${TOOLBAR_ICON_SOURCE}"; 
   fi
 done
 
+# 新しいSwiftPMはtripleが違っても同じ出力先へ書き出すため、ビルド直後に退避する。
+ARCH_STAGING_DIR="$(mktemp -d)"
+readonly ARCH_STAGING_DIR
+trap 'rm -rf -- "${ARCH_STAGING_DIR}"' EXIT
+
 for target_triple in "${ARM64_TRIPLE}" "${X86_64_TRIPLE}"; do
   swift build --package-path "${PACKAGE_DIR}" --configuration release \
     --product CometOverlay --triple "${target_triple}"
+  binary_directory="$(swift build --package-path "${PACKAGE_DIR}" --configuration release --triple "${target_triple}" --show-bin-path)"
+  install -m 0755 "${binary_directory}/CometOverlay" \
+    "${ARCH_STAGING_DIR}/CometOverlay-${target_triple}"
 done
-ARM64_BINARY_DIRECTORY="$(swift build --package-path "${PACKAGE_DIR}" --configuration release --triple "${ARM64_TRIPLE}" --show-bin-path)"
-readonly ARM64_BINARY_DIRECTORY
-X86_64_BINARY_DIRECTORY="$(swift build --package-path "${PACKAGE_DIR}" --configuration release --triple "${X86_64_TRIPLE}" --show-bin-path)"
-readonly X86_64_BINARY_DIRECTORY
-readonly ARM64_EXECUTABLE="${ARM64_BINARY_DIRECTORY}/CometOverlay"
-readonly X86_64_EXECUTABLE="${X86_64_BINARY_DIRECTORY}/CometOverlay"
+readonly ARM64_EXECUTABLE="${ARCH_STAGING_DIR}/CometOverlay-${ARM64_TRIPLE}"
+readonly X86_64_EXECUTABLE="${ARCH_STAGING_DIR}/CometOverlay-${X86_64_TRIPLE}"
 
 for executable in "${ARM64_EXECUTABLE}" "${X86_64_EXECUTABLE}"; do
   if [[ ! -x "${executable}" ]]; then
@@ -63,7 +67,7 @@ readonly ICON_TEMP_DIR
 readonly ICONSET_DIR="${ICON_TEMP_DIR}/CometOverlay.iconset"
 
 cleanup() {
-  rm -rf -- "${ICON_TEMP_DIR}"
+  rm -rf -- "${ICON_TEMP_DIR}" "${ARCH_STAGING_DIR}"
 }
 trap cleanup EXIT
 mkdir -p "${ICONSET_DIR}"
@@ -88,7 +92,9 @@ create_icon 1024 icon_512x512@2x.png
 iconutil --convert icns --output "${RESOURCES_DIR}/Comet.icns" "${ICONSET_DIR}"
 
 plutil -lint "${CONTENTS_DIR}/Info.plist" >/dev/null
-lipo "${MACOS_DIR}/CometOverlay" -verify_arch arm64 x86_64
+for architecture in arm64 x86_64; do
+  lipo "${MACOS_DIR}/CometOverlay" -verify_arch "${architecture}"
+done
 if [[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleURLTypes:0:CFBundleURLSchemes:0' "${CONTENTS_DIR}/Info.plist")" != "comet-overlay" ]]; then
   echo "Desktop authentication URL scheme is missing from the app bundle" >&2
   exit 1
