@@ -63,20 +63,31 @@ open build/macos/Comet.app
 
 接続、認証、タイマー、投票、複数ディスプレイの確認項目は[macOSアプリガイド](macos-app.md)と[受け入れテスト](macos-app-acceptance.md)を参照してください。
 
-## build・test・lint
+## 検証
+
+変更を出す前にCIと同じ検査をまとめて実行します。
 
 ```bash
-pnpm build
-pnpm test
-pnpm lint
+pnpm verify
 ```
+
+`pnpm verify` は次のコマンドを上から順に実行します。それぞれ単独でも実行できます。
+
+| コマンド            | 検査する内容                                             |
+| ------------------- | -------------------------------------------------------- |
+| `pnpm format:check` | Prettierの整形。`pnpm format` で直せます                 |
+| `pnpm build`        | 全packageのbuild                                         |
+| `pnpm typecheck`    | テストを含む全packageの型                                |
+| `pnpm lint`         | ESLint。型情報を使う規則とpackage境界の規則を含みます    |
+| `pnpm knip`         | 未使用のファイル・export・依存と、package.jsonに無い依存 |
+| `pnpm test`         | 単体テスト                                               |
 
 個別パッケージだけを実行する場合はfilterを使います。
 
 ```bash
 pnpm --filter @comet/web build
 pnpm --filter @comet/shared test
-pnpm --filter @comet/web lint
+pnpm --filter @comet/web typecheck
 ```
 
 Webの画面テストは、WebSocket接続状態・Room参加中の投稿ガードを含めて確認します。
