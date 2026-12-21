@@ -7,7 +7,5 @@
   },
   "include": ["bin/**/*", "lib/**/*"],
   "exclude": ["node_modules", "cdk.out"],
-  "references": [
-    { "path": "../shared" }
-  ]
+  "references": [{ "path": "../shared" }]
 }

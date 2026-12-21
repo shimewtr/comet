@@ -60,7 +60,8 @@ interface HttpSimpleAuthorizerResult {
 export const httpAuthorizer = async (
   event: HttpAuthorizerEvent
 ): Promise<HttpSimpleAuthorizerResult> => {
-  const authHeader = event.headers?.authorization ?? event.headers?.Authorization;
+  const authHeader =
+    event.headers?.authorization ?? event.headers?.Authorization;
   const token = authHeader?.startsWith('Bearer ')
     ? authHeader.slice('Bearer '.length)
     : undefined;

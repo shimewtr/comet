@@ -16,7 +16,9 @@ vi.mock('../repositories/connections', () => ({
   getConnectionRoom: db.getConnectionRoom,
   moveConnectionToRoom: db.moveConnectionToRoom,
 }));
-vi.mock('../repositories/history', () => ({ getRecentComments: db.getRecentComments }));
+vi.mock('../repositories/history', () => ({
+  getRecentComments: db.getRecentComments,
+}));
 vi.mock('../repositories/rooms', () => ({
   createRoom: db.createRoom,
   getActiveRoom: db.getActiveRoom,
@@ -71,7 +73,9 @@ describe('room handlers', () => {
     expect(currentPoll).toHaveBeenCalledWith(GLOBAL_ROOM_ID);
     expect(ctx.sendToRequester).toHaveBeenCalledWith(
       WebSocketMessageType.ROOM_JOINED,
-      expect.objectContaining({ room: expect.objectContaining({ id: GLOBAL_ROOM_ID }) }),
+      expect.objectContaining({
+        room: expect.objectContaining({ id: GLOBAL_ROOM_ID }),
+      }),
       GLOBAL_ROOM_ID
     );
     expect(ctx.sendToRequester).toHaveBeenCalledWith(

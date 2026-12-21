@@ -27,7 +27,9 @@ export function useWebSocket() {
     (socket: CometSocket) => [
       socket.on(WebSocketMessageType.NEW_COMMENT, history.handleNewComment),
       socket.on(WebSocketMessageType.HISTORY, history.handleHistory),
-      socket.on(WebSocketMessageType.ROOM_LIST, ({ rooms }) => room.setRooms(rooms)),
+      socket.on(WebSocketMessageType.ROOM_LIST, ({ rooms }) =>
+        room.setRooms(rooms)
+      ),
       socket.on(WebSocketMessageType.ROOM_CREATED, room.handleRoomCreated),
       socket.on(WebSocketMessageType.ROOM_JOINED, ({ room: joinedRoom }) =>
         room.acceptRoom(joinedRoom)
@@ -59,7 +61,10 @@ export function useWebSocket() {
     async (stamp: Stamp, position?: { x: number; y: number }) => {
       if (!socketRef.current || room.isJoiningRoom) return false;
       const stampMessage: StampMessage = {
-        id: generateId(), stamp, timestamp: Date.now(), position,
+        id: generateId(),
+        stamp,
+        timestamp: Date.now(),
+        position,
       };
       return socketRef.current.sendWhenOpen(WebSocketMessageType.NEW_STAMP, {
         stamp: stampMessage,

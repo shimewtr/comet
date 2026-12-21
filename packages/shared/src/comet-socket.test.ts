@@ -102,10 +102,13 @@ describe('CometSocket', () => {
   it('購読したハンドラーにpayloadが届き、解除後は届かない', async () => {
     const socket = new CometSocket('wss://example.com');
     const received: string[] = [];
-    const unsubscribe = socket.on(WebSocketMessageType.NEW_COMMENT, (payload) => {
-      expectTypeOf(payload).toEqualTypeOf<NewCommentPayload>();
-      received.push(payload.comment.content);
-    });
+    const unsubscribe = socket.on(
+      WebSocketMessageType.NEW_COMMENT,
+      (payload) => {
+        expectTypeOf(payload).toEqualTypeOf<NewCommentPayload>();
+        received.push(payload.comment.content);
+      }
+    );
 
     const promise = socket.connect();
     latestWs().open();
@@ -143,12 +146,16 @@ describe('CometSocket', () => {
     latestWs().message({ type: 'unknown_message', payload: {} });
 
     expect(handler).not.toHaveBeenCalled();
-    expect(console.error).toHaveBeenCalledWith('Received an invalid WebSocket message');
+    expect(console.error).toHaveBeenCalledWith(
+      'Received an invalid WebSocket message'
+    );
   });
 
   it('未接続時のsendはfalseを返す', () => {
     const socket = new CometSocket('wss://example.com');
-    expect(socket.send(WebSocketMessageType.NEW_COMMENT, commentPayload)).toBe(false);
+    expect(socket.send(WebSocketMessageType.NEW_COMMENT, commentPayload)).toBe(
+      false
+    );
   });
 
   it('sendWhenOpenは接続完了を待ってから送信する', async () => {

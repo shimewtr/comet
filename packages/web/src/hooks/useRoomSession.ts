@@ -71,28 +71,50 @@ export function useRoomSession({
     [acceptRoom, setError]
   );
 
-  const joinRoom = useCallback(async (roomId: string) => {
-    if (!socketRef.current) return false;
-    requestedRoomIdRef.current = roomId;
-    joinedRoomIdRef.current = null;
-    setIsJoiningRoom(true);
-    clearCommentHistory();
-    return socketRef.current.sendWhenOpen(WebSocketMessageType.JOIN_ROOM, { roomId });
-  }, [clearCommentHistory, joinedRoomIdRef, socketRef]);
+  const joinRoom = useCallback(
+    async (roomId: string) => {
+      if (!socketRef.current) return false;
+      requestedRoomIdRef.current = roomId;
+      joinedRoomIdRef.current = null;
+      setIsJoiningRoom(true);
+      clearCommentHistory();
+      return socketRef.current.sendWhenOpen(WebSocketMessageType.JOIN_ROOM, {
+        roomId,
+      });
+    },
+    [clearCommentHistory, joinedRoomIdRef, socketRef]
+  );
 
-  const createRoom = useCallback(async (name: string) => {
-    if (!socketRef.current) return false;
-    setIsJoiningRoom(true);
-    return socketRef.current.sendWhenOpen(WebSocketMessageType.CREATE_ROOM, { name });
-  }, [socketRef]);
+  const createRoom = useCallback(
+    async (name: string) => {
+      if (!socketRef.current) return false;
+      setIsJoiningRoom(true);
+      return socketRef.current.sendWhenOpen(WebSocketMessageType.CREATE_ROOM, {
+        name,
+      });
+    },
+    [socketRef]
+  );
 
   const refreshRooms = useCallback(
-    () => socketRef.current?.send(WebSocketMessageType.ROOM_LIST_REQUEST, {}) ?? false,
+    () =>
+      socketRef.current?.send(WebSocketMessageType.ROOM_LIST_REQUEST, {}) ??
+      false,
     [socketRef]
   );
 
   return {
-    isJoiningRoom, rooms, currentRoom, joinedRoomIdRef, handleConnected,
-    setRooms, handleRoomCreated, acceptRoom, handleRoomError, joinRoom, createRoom, refreshRooms,
+    isJoiningRoom,
+    rooms,
+    currentRoom,
+    joinedRoomIdRef,
+    handleConnected,
+    setRooms,
+    handleRoomCreated,
+    acceptRoom,
+    handleRoomError,
+    joinRoom,
+    createRoom,
+    refreshRooms,
   };
 }

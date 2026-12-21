@@ -89,7 +89,7 @@ export function HeaderMenu({
               >
                 {item.label}
               </button>
-            ),
+            )
           )}
         </div>
       )}

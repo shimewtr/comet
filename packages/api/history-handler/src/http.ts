@@ -56,7 +56,9 @@ export function decodeCursor(
   }
 }
 
-export function parseJsonBody(body: string | undefined): Record<string, unknown> {
+export function parseJsonBody(
+  body: string | undefined
+): Record<string, unknown> {
   const value: unknown = JSON.parse(body ?? '{}');
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
     throw new Error('invalid request body');

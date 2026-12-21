@@ -22,16 +22,20 @@ export function nodejsLambdaCode(packageName: string): lambda.Code {
       ],
       local: {
         tryBundle(outputDirectory) {
-          execFileSync(require.resolve('esbuild/bin/esbuild'), [
-            path.join(sourceDirectory, 'src/index.ts'),
-            '--bundle',
-            '--platform=node',
-            '--target=node24',
-            '--format=cjs',
-            `--outfile=${path.join(outputDirectory, 'index.js')}`,
-            '--sourcemap',
-            '--external:@aws-sdk/*',
-          ], { stdio: 'inherit' });
+          execFileSync(
+            require.resolve('esbuild/bin/esbuild'),
+            [
+              path.join(sourceDirectory, 'src/index.ts'),
+              '--bundle',
+              '--platform=node',
+              '--target=node24',
+              '--format=cjs',
+              `--outfile=${path.join(outputDirectory, 'index.js')}`,
+              '--sourcemap',
+              '--external:@aws-sdk/*',
+            ],
+            { stdio: 'inherit' }
+          );
           return true;
         },
       },

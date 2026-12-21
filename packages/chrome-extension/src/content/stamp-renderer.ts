@@ -101,8 +101,7 @@ export class StampRenderer extends OverlayRenderer {
     const containerHeight = this.container.clientHeight;
 
     // コンボ段階（×5=1, ×10=2, ×15=3, ×20以上=4）でサイズを決める
-    const tier =
-      Math.min(comboCount, BURST_MAX_COMBO) / COMBO_BURST_EVERY;
+    const tier = Math.min(comboCount, BURST_MAX_COMBO) / COMBO_BURST_EVERY;
     const size = this.scaleSize(BURST_BASE_SIZE + (tier - 1) * BURST_SIZE_STEP);
 
     // 中央付近にランダム配置

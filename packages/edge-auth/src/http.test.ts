@@ -3,7 +3,14 @@ import { clearCookie, jsonResponse, parseCookies, redirect } from './http.js';
 
 describe('CloudFront HTTP helpers', () => {
   it('parses multiple cookie headers without losing values that contain equals', () => {
-    expect(parseCookies({ cookie: [{ key: 'Cookie', value: 'a=1; token=a=b' }, { key: 'Cookie', value: 'b=2' }] })).toEqual({ a: '1', token: 'a=b', b: '2' });
+    expect(
+      parseCookies({
+        cookie: [
+          { key: 'Cookie', value: 'a=1; token=a=b' },
+          { key: 'Cookie', value: 'b=2' },
+        ],
+      })
+    ).toEqual({ a: '1', token: 'a=b', b: '2' });
   });
   it('uses no-store redirects and secure cleared cookies', () => {
     const response = redirect('https://example.com', [clearCookie('session')]);

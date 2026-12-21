@@ -85,7 +85,9 @@ async function handleMessage(event: APIGatewayProxyWebsocketEventV2) {
       await sendMessageToConnection(
         apiGatewayClient,
         connectionId,
-        Buffer.from(JSON.stringify({ type, payload, timestamp: Date.now(), roomId }))
+        Buffer.from(
+          JSON.stringify({ type, payload, timestamp: Date.now(), roomId })
+        )
       );
     };
     const sendError: MessageContext['sendError'] = (code, text) =>
@@ -97,12 +99,16 @@ async function handleMessage(event: APIGatewayProxyWebsocketEventV2) {
       roomId,
       poll
     ) => {
-      await broadcastMessage(apiGatewayClient, await getRoomConnections(roomId), {
-        type: WebSocketMessageType.POLL_STATE,
-        payload: { poll } satisfies PollStatePayload,
-        timestamp: Date.now(),
-        roomId,
-      });
+      await broadcastMessage(
+        apiGatewayClient,
+        await getRoomConnections(roomId),
+        {
+          type: WebSocketMessageType.POLL_STATE,
+          payload: { poll } satisfies PollStatePayload,
+          timestamp: Date.now(),
+          roomId,
+        }
+      );
     };
     const fallbackToGlobal = async () => {
       await moveConnectionToRoom(connectionId, GLOBAL_ROOM_ID);

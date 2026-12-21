@@ -31,7 +31,6 @@ function showSaveMessage(
   }, 3000);
 }
 
-
 async function main() {
   const toggleCheckbox = getElement<HTMLInputElement>('toggle-checkbox');
   const authPanel = getElement<HTMLDivElement>('auth-panel');

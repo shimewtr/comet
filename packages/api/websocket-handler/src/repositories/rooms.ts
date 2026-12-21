@@ -75,7 +75,8 @@ export async function touchRoom(roomId: string): Promise<Room | null> {
       new UpdateItemCommand({
         TableName: tables.rooms,
         Key: marshall({ id: roomId }),
-        UpdateExpression: 'SET lastActiveAt = :now, expiresAt = :expiresAt, #ttl = :ttl, historyPk = :historyPk',
+        UpdateExpression:
+          'SET lastActiveAt = :now, expiresAt = :expiresAt, #ttl = :ttl, historyPk = :historyPk',
         ConditionExpression: 'attribute_exists(id) AND expiresAt > :now',
         ExpressionAttributeNames: { '#ttl': 'ttl' },
         ExpressionAttributeValues: marshall({
@@ -89,7 +90,11 @@ export async function touchRoom(roomId: string): Promise<Room | null> {
     );
     return toRoom(unmarshall(result.Attributes!));
   } catch (error: unknown) {
-    if (error instanceof Error && error.name === 'ConditionalCheckFailedException') return null;
+    if (
+      error instanceof Error &&
+      error.name === 'ConditionalCheckFailedException'
+    )
+      return null;
     throw error;
   }
 }

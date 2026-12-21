@@ -22,8 +22,7 @@ export function mergeCommentHistory(
   const merged = [...previous, ...incoming].sort(
     (a, b) => b.timestamp - a.timestamp
   );
-  return Array.from(new Map(merged.map((comment) => [comment.id, comment])).values()).slice(
-    0,
-    MAX_COMMENT_HISTORY
-  );
+  return Array.from(
+    new Map(merged.map((comment) => [comment.id, comment])).values()
+  ).slice(0, MAX_COMMENT_HISTORY);
 }

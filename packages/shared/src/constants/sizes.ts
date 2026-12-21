@@ -40,4 +40,3 @@ export const SPEED_VALUES: Record<SpeedOption, number> = {
   normal: 4,
   fast: 6,
 } as const;
-

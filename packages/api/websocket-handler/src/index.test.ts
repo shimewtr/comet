@@ -282,7 +282,12 @@ describe('websocket room isolation', () => {
           emoji: '1️⃣',
           label: 'One',
         },
-        { id: 'option-2', emojiId: 'emoji-0032-fe0f-20e3', emoji: '2️⃣', label: 'Two' },
+        {
+          id: 'option-2',
+          emojiId: 'emoji-0032-fe0f-20e3',
+          emoji: '2️⃣',
+          label: 'Two',
+        },
       ],
       status: 'active',
       startsAt: Date.now() - 1_000,
@@ -293,7 +298,12 @@ describe('websocket room isolation', () => {
       event(WebSocketMessageType.NEW_STAMP, {
         stamp: {
           id: 'stamp-1',
-          stamp: { id: 'emoji-31-fe0f-20e3', name: '1️⃣', imageUrl: '', category: 'emotion' },
+          stamp: {
+            id: 'emoji-31-fe0f-20e3',
+            name: '1️⃣',
+            imageUrl: '',
+            category: 'emotion',
+          },
           timestamp: Date.now(),
         },
       }),
