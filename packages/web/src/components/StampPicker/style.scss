@@ -67,6 +67,126 @@
     gap: $space-sm;
   }
 
+  // ---- 検索欄（常に表示） ----
+  // コメント入力欄と同じく、枠線の色だけでフォーカスを示す
+  .stamp-search {
+    display: flex;
+    align-items: center;
+    padding: 0 $space-xs 0 12px;
+    gap: $space-sm;
+    border: $border-width-thin solid $color-border;
+    border-radius: $radius-md;
+    background-color: $color-bg-light;
+    transition:
+      border-color $transition-fast,
+      background-color $transition-fast;
+
+    &:focus-within {
+      border-color: $color-primary;
+      background-color: $color-bg-white;
+    }
+  }
+
+  .stamp-search-icon {
+    flex-shrink: 0;
+    color: $color-text-muted;
+  }
+
+  .stamp-search-input {
+    flex: 1;
+    min-width: 0;
+    min-height: $button-height-sm;
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+    color: $color-text-primary;
+    font-size: $font-md;
+
+    &::placeholder {
+      color: $color-text-muted;
+    }
+
+    &:focus {
+      outline: none;
+    }
+
+    // ブラウザ標準の × は消し、隣の「検索をやめる」ボタンに揃える
+    &::-webkit-search-cancel-button {
+      appearance: none;
+    }
+  }
+
+  .stamp-search-clear {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: $radius-sm;
+    background-color: transparent;
+    color: $color-text-muted;
+
+    &:hover {
+      background-color: $color-bg-lighter;
+      color: $color-text-primary;
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: $shadow-focus;
+    }
+  }
+
+  .stamp-search-results {
+    display: flex;
+    flex-direction: column;
+    gap: $space-xs;
+  }
+
+  .stamp-search-summary {
+    margin: 0;
+    color: $color-text-muted;
+    font-size: $font-xs;
+  }
+
+  // 見つからないときは、その場で画像からスタンプを追加できる導線を出す
+  .stamp-search-empty {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: $space-sm 0;
+    gap: $space-sm;
+    color: $color-text-secondary;
+    font-size: $font-sm;
+
+    p {
+      margin: 0;
+    }
+  }
+
+  .stamp-search-add {
+    min-height: $button-height-sm;
+    padding: $space-xs 12px;
+    border: $border-width-thin dashed $color-primary;
+    border-radius: $radius-md;
+    background-color: $color-primary-soft;
+    color: $color-primary;
+    font-weight: $font-semibold;
+    font-size: $font-sm;
+
+    &:hover {
+      border-style: solid;
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: $shadow-focus;
+    }
+  }
+
   // 列は auto-fill で敷き詰め、余った幅はタイル自身に均等に配る（一辺は $stamp-palette-cell 以上、正方形）。
   // 間隔は縦横とも gap の 8px で揃い、1 行が埋まったとき右端がコメント入力欄の右端と揃う
   .stamp-palette {
@@ -295,6 +415,23 @@
 }
 
 /* 絵文字ピッカーラッパー */
+// 押したスタンプの分身。document.body に置くので .stamp-picker の外に書く。
+// 位置と動きは StampPalette の launchFlyingStamp が決める
+.stamp-fly {
+  z-index: $z-modal + 1;
+  position: fixed;
+  font-size: 28px;
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+}
+
+img.stamp-fly {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
 .emoji-picker-wrapper {
   --epr-search-input-padding: 0;
   // ピッカー（内側スクロール領域を含む）の高さ。

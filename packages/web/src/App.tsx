@@ -127,6 +127,7 @@ function LiveApp() {
               <StampPicker
                 customStamps={customStamps}
                 onSelectStamp={handleStampSelect}
+                onOpenStampManager={() => setStampManagerOpen(true)}
                 disabled={!isConnected || isJoiningRoom}
               />
             </div>

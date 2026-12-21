@@ -71,12 +71,16 @@ describe('stamp-palette', () => {
     expect(loadStampPalette()).toEqual(overRecommended);
   });
 
-  it('allows up to 40 entries while the default has 30', () => {
+  it('uses 40 entries for both the default palette and the recommended limit', () => {
     expect(MAX_PALETTE_SIZE).toBe(40);
-    expect(DEFAULT_PALETTE_SIZE).toBe(30);
+    expect(DEFAULT_PALETTE_SIZE).toBe(40);
+    expect(DEFAULT_EMOJI_ENTRIES).toHaveLength(40);
+    expect(new Set(DEFAULT_EMOJI_ENTRIES.map((entry) => entry.id)).size).toBe(
+      40
+    );
   });
 
-  it('builds the default palette from 15 emoji and the first 15 custom stamps', () => {
+  it('builds the default palette from 28 emoji and the first 12 custom stamps', () => {
     const stamps = Array.from({ length: 20 }, (_, i) => ({
       id: `stamp-${i}`,
       name: `s${i}`,
@@ -84,10 +88,10 @@ describe('stamp-palette', () => {
       category: 'custom' as const,
     }));
     const palette = buildDefaultPalette(stamps);
-    expect(palette).toHaveLength(30);
-    expect(palette.slice(0, 15)).toEqual(DEFAULT_EMOJI_ENTRIES.slice(0, 15));
-    expect(palette.slice(15).map((entry) => entry.id)).toEqual(
-      stamps.slice(0, 15).map((stamp) => stamp.id)
+    expect(palette).toHaveLength(40);
+    expect(palette.slice(0, 28)).toEqual(DEFAULT_EMOJI_ENTRIES.slice(0, 28));
+    expect(palette.slice(28).map((entry) => entry.id)).toEqual(
+      stamps.slice(0, 12).map((stamp) => stamp.id)
     );
     expect(isDefaultPalette(palette, stamps)).toBe(true);
   });
@@ -102,12 +106,12 @@ describe('stamp-palette', () => {
       },
     ];
     const palette = buildDefaultPalette(stamps);
-    expect(palette).toHaveLength(30);
-    expect(palette[15].id).toBe('stamp-a');
+    expect(palette).toHaveLength(40);
+    expect(palette[28].id).toBe('stamp-a');
     expect(palette.filter((entry) => entry.id.startsWith('emoji-'))).toEqual(
-      DEFAULT_EMOJI_ENTRIES.slice(0, 29)
+      DEFAULT_EMOJI_ENTRIES.slice(0, 39)
     );
-    expect(buildDefaultPalette([])).toEqual(DEFAULT_EMOJI_ENTRIES.slice(0, 30));
+    expect(buildDefaultPalette([])).toEqual(DEFAULT_EMOJI_ENTRIES.slice(0, 40));
   });
 
   it('clears the saved palette', () => {
