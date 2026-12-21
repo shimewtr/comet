@@ -11,10 +11,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@aws-sdk/client-apigatewaymanagementapi": "^3.1165.0",
-    "@aws-sdk/client-dynamodb": "^3.1165.0",
-    "@aws-sdk/client-secrets-manager": "^3.1165.0",
-    "@aws-sdk/util-dynamodb": "^3.996.9",
+    "@aws-sdk/client-apigatewaymanagementapi": "^3.1181.0",
+    "@aws-sdk/client-dynamodb": "^3.1181.0",
+    "@aws-sdk/client-secrets-manager": "^3.1181.0",
+    "@aws-sdk/util-dynamodb": "^3.996.10",
     "@comet/shared": "workspace:*",
     "jose": "^6.2.10"
   },
