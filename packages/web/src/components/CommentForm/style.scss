@@ -324,6 +324,15 @@ $breakpoint-xs: 400px;
     color: $color-text-muted;
   }
 
+  // プレビューの切り替えは入力の見え方の設定なので、職人設定とは離して右側（リセットの手前）に置く
+  .preview-chip {
+    margin-left: auto;
+  }
+
+  .preview-chip + .composer-reset {
+    margin-left: 0;
+  }
+
   // 下段: 入力欄と送信ボタンを同じ行に並べる。枠線は .comment-composer 側で描く。
   // 白い「書く面」の背景は行全体で持ち、送信ボタンの後ろまで同じ面に見せる。
   // 無効時のグレーも行全体に敷く

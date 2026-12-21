@@ -2,7 +2,7 @@ import type { Stamp } from '@comet/shared';
 import { emojiStamp } from './default-stamps';
 
 /** 検索欄の案内 */
-export const STAMP_SEARCH_PLACEHOLDER = 'スタンプを検索（はくしゅ、clap など）';
+export const STAMP_SEARCH_PLACEHOLDER = 'スタンプを検索';
 
 /** 検索結果に出す最大の件数。最初から並べるスタンプと同じ 40 個までにして、スクロールさせない */
 export const SEARCH_RESULT_LIMIT = 40;

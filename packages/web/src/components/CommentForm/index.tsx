@@ -300,8 +300,8 @@ export function CommentForm({ onSubmit, disabled = false }: CommentFormProps) {
               <BoltIcon />
             </button>
 
-            {/* プレビューは見たくない人だけ隠せる（初期は表示）。アイコンは今の状態を表し、
-                表示中は目、隠している間は斜線入りの目。選んだ状態はブラウザに残す */}
+            {/* プレビューは見たくない人だけ隠せる（初期は表示）。行の右側、リセットの手前に置く。
+                アイコンは今の状態を表し、表示中は目、隠している間は斜線入りの目。選んだ状態はブラウザに残す */}
             <button
               type="button"
               className="preview-chip"
