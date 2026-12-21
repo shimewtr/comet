@@ -2,8 +2,6 @@
 $radius-inner: calc(#{$radius-md} - #{$border-width});
 // 幅の狭い端末でのチップの高さ
 $chip-height-compact: 28px;
-// さらに狭い端末（小型スマホ）。チップの隙間を詰めて設定行を 1 行に収める
-$breakpoint-xs: 400px;
 
 .comment-form {
   display: flex;
@@ -422,7 +420,7 @@ $breakpoint-xs: 400px;
     }
   }
 
-  // 幅の狭い端末では、チップ・盛り上げモード・リセットを一回り小さくして設定行を 1 行に収める
+  // 幅の狭い端末では、チップ・盛り上げモード・リセットを一回り小さくし、隙間も詰めて設定行を 1 行に収める
   @media (max-width: $breakpoint-sm) {
     .setting-chip,
     .danmaku-chip,
@@ -452,9 +450,7 @@ $breakpoint-xs: 400px;
     .composer-reset {
       width: $chip-height-compact;
     }
-  }
 
-  @media (max-width: $breakpoint-xs) {
     .composer-settings {
       gap: 3px;
     }

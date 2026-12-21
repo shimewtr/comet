@@ -89,4 +89,5 @@ $opacity-disabled-primary: 0.56; // Primary（青地）ボタンの無効時。�
 $opacity-hover: 0.8;
 
 // Breakpoints
-$breakpoint-sm: 600px;
+// 1024px 以下（タブレット・スマホ）はすべて同じ詰めたレイアウトにする。段階はこの 1 つだけ
+$breakpoint-sm: 1024px;
