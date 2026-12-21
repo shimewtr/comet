@@ -193,6 +193,106 @@
   }
 }
 
+// ---- 試作：一覧表示（絵文字ピッカー風） ----
+.stamp-picker {
+  .stamp-browser {
+    overflow: hidden;
+    border: $border-width-thin solid $color-border;
+    border-radius: $radius-md;
+  }
+
+  .stamp-browser-tabs {
+    display: flex;
+    padding: 0 $space-xs;
+    overflow-x: auto;
+    border-bottom: $border-width-thin solid $color-border;
+    background-color: $color-bg-light;
+  }
+
+  .stamp-browser-tab {
+    flex-shrink: 0;
+    width: 40px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    font-size: 18px;
+    cursor: pointer;
+    filter: grayscale(0.6);
+    opacity: 0.55;
+
+    &:hover {
+      opacity: 0.85;
+    }
+
+    &[aria-selected='true'] {
+      border-bottom-color: $color-primary;
+      filter: none;
+      opacity: 1;
+    }
+  }
+
+  // 高さは 4 行半ほど。最後の行が途中で切れて、下に続きがあると分かるようにする
+  .stamp-browser-scroll {
+    position: relative;
+    height: 320px;
+    padding: 0 $space-sm $space-md;
+    overflow-y: auto;
+    mask-image: linear-gradient(to bottom, #000 85%, transparent);
+
+    @media (max-width: $breakpoint-sm) {
+      height: 280px;
+    }
+  }
+
+  .stamp-browser-section {
+    padding-bottom: $space-sm;
+  }
+
+  // 見出しはスクロールしても上に残す
+  .stamp-browser-heading {
+    z-index: 1;
+    position: sticky;
+    top: 0;
+    margin: 0;
+    padding: $space-sm 0 $space-xs;
+    background-color: $color-bg-white;
+    color: $color-text-muted;
+    font-weight: $font-semibold;
+    font-size: $font-xs;
+  }
+
+  .stamp-browser-loading {
+    margin: 0;
+    padding: $space-md 0;
+    color: $color-text-muted;
+    font-size: $font-sm;
+  }
+
+  .proto-layout-toggle {
+    z-index: $z-modal;
+    position: fixed;
+    right: $space-md;
+    bottom: $space-md;
+    padding: $space-sm $space-md;
+    border: 0;
+    border-radius: 999px;
+    background-color: $color-text-primary;
+    box-shadow: $shadow-lg;
+    color: $color-bg-white;
+    font-weight: $font-semibold;
+    font-size: $font-sm;
+    cursor: pointer;
+
+    span {
+      margin-left: $space-xs;
+      font-weight: $font-normal;
+      opacity: 0.7;
+    }
+  }
+}
+
 // 押したスタンプの分身。document.body に置くので .stamp-picker の外に書く。
 // 位置と動きは StampGrid の launchFlyingStamp が決める
 .stamp-fly {

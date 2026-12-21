@@ -211,3 +211,42 @@ export function searchStamps(
   ranked.sort((a, b) => a.rank - b.rank || a.order - b.order);
   return ranked.slice(0, SEARCH_RESULT_LIMIT).map((item) => item.stamp);
 }
+
+/** 一覧に並べる絵文字の種類。順番と見出しは emoji-picker-react の標準に合わせる */
+export const EMOJI_CATEGORIES = [
+  { key: 'smileys_people', label: 'スマイリー・人', icon: '😀' },
+  { key: 'animals_nature', label: '動物・自然', icon: '🐻' },
+  { key: 'food_drink', label: '食べ物・飲み物', icon: '🍔' },
+  { key: 'travel_places', label: '旅行・場所', icon: '✈️' },
+  { key: 'activities', label: 'アクティビティ', icon: '⚽' },
+  { key: 'objects', label: '物', icon: '💡' },
+  { key: 'symbols', label: '記号', icon: '🔣' },
+  { key: 'flags', label: '旗', icon: '🏳️' },
+] as const;
+
+/**
+ * 多くの端末で表示できる絵文字だけを出すための上限（Unicode の絵文字バージョン）。
+ * これより新しい絵文字は、古い OS では豆腐（□）になるので一覧に出さない
+ */
+const MAX_EMOJI_VERSION = 14;
+
+export interface EmojiCategory {
+  key: string;
+  label: string;
+  icon: string;
+  stamps: Stamp[];
+}
+
+/** すべての絵文字を種類ごとに並べたもの。一覧表示に使う */
+export function loadEmojiCategories(): Promise<EmojiCategory[]> {
+  return loadEmojiDataFiles().then(([ja]) =>
+    EMOJI_CATEGORIES.map(({ key, label, icon }) => ({
+      key,
+      label,
+      icon,
+      stamps: (ja.emojis[key] ?? [])
+        .filter((emoji) => Number(emoji.a ?? 0) <= MAX_EMOJI_VERSION)
+        .map((emoji) => emojiStamp(emoji.u, emojiFromUnified(emoji.u))),
+    }))
+  );
+}
