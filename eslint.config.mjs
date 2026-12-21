@@ -47,6 +47,14 @@ const SERVER_ONLY_IMPORTS = [
   },
 ];
 
+/** アイコンの参照元を1か所にそろえる */
+const ICON_FILE_IMPORTS = [
+  {
+    group: ['**/assets/icons/*'],
+    message: 'アイコンはassets/iconsのindexからimportしてください。',
+  },
+];
+
 export default tseslint.config(
   {
     ignores: [
@@ -142,6 +150,22 @@ export default tseslint.config(
       'no-restricted-imports': [
         'error',
         { patterns: [...CROSS_PACKAGE_IMPORTS, ...SERVER_ONLY_IMPORTS] },
+      ],
+    },
+  },
+  {
+    files: ['packages/web/src/**/*.{ts,tsx}'],
+    ignores: [...TEST_FILES, 'packages/web/src/assets/icons/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            ...CROSS_PACKAGE_IMPORTS,
+            ...SERVER_ONLY_IMPORTS,
+            ...ICON_FILE_IMPORTS,
+          ],
+        },
       ],
     },
   },

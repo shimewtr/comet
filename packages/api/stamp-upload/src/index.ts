@@ -1,4 +1,7 @@
-import { APIGatewayProxyHandlerV2, APIGatewayProxyEventV2 } from 'aws-lambda';
+import type {
+  APIGatewayProxyHandlerV2,
+  APIGatewayProxyEventV2,
+} from 'aws-lambda';
 import {
   S3Client,
   PutObjectCommand,

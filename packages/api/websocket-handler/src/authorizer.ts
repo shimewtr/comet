@@ -1,4 +1,4 @@
-import {
+import type {
   APIGatewayRequestAuthorizerHandler,
   APIGatewayAuthorizerResult,
 } from 'aws-lambda';

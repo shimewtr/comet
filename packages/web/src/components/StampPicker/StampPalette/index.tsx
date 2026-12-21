@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Stamp } from '@comet/shared';
-import { PencilIcon } from '../../../assets/icons/PencilIcon';
+import { PencilIcon } from '../../../assets/icons';
 import { resolvePaletteEntry, type PaletteEntry } from '../../../stamp-palette';
 
 interface StampPaletteProps {

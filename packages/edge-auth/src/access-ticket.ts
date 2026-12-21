@@ -2,7 +2,7 @@ import { SignJWT } from 'jose';
 
 export const ACCESS_TICKET_TTL_SECONDS = 15 * 60;
 export const DESKTOP_ACCESS_TICKET_TTL_SECONDS = 60 * 60;
-export const ACCESS_TICKET_ISSUER = 'comet-auth';
+const ACCESS_TICKET_ISSUER = 'comet-auth';
 
 export interface AccessTicketIdentity {
   sub: string;

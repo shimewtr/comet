@@ -45,6 +45,10 @@ jobs:
       - name: Lint
         run: pnpm lint
 
+      # 未使用のファイル・export・依存と、package.jsonに無い依存を検出する
+      - name: Detect unused code and dependencies
+        run: pnpm knip
+
       - name: Validate shell scripts
         run: |
           bash -n scripts/*.sh

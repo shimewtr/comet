@@ -57,7 +57,7 @@ export const DEFAULT_PALETTE: readonly PaletteEntry[] = [
 
 const EMOJI_ID_PATTERN = /^emoji-[0-9a-f]+(-[0-9a-f]+)*$/;
 
-export function isEmojiEntry(entry: PaletteEntry): boolean {
+function isEmojiEntry(entry: PaletteEntry): boolean {
   return EMOJI_ID_PATTERN.test(entry.id);
 }
 

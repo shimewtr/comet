@@ -1,4 +1,4 @@
-import {
+import type {
   APIGatewayProxyWebsocketEventV2,
   APIGatewayProxyWebsocketHandlerV2,
 } from 'aws-lambda';

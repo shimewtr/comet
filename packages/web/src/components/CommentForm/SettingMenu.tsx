@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { CheckIcon } from '../../assets/icons/CheckIcon';
+import { CheckIcon } from '../../assets/icons';
 
-export interface SettingMenuOption<T extends string> {
+interface SettingMenuOption<T extends string> {
   value: T;
   label: string;
   /** 色の選択肢のように、見本の色を添えたいときに指定する */

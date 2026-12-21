@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { MoreIcon } from '../../assets/icons/MoreIcon';
+import { MoreIcon } from '../../assets/icons';
 import './style.scss';
 
 interface HeaderMenuActionItem {
@@ -13,7 +13,7 @@ interface HeaderMenuLinkItem {
 }
 
 /** ボタン（onSelect）かリンク（href）のどちらか */
-export type HeaderMenuItem = HeaderMenuActionItem | HeaderMenuLinkItem;
+type HeaderMenuItem = HeaderMenuActionItem | HeaderMenuLinkItem;
 
 interface HeaderMenuProps {
   items: HeaderMenuItem[];

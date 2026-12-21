@@ -12,7 +12,7 @@ export interface RoomRecord extends Room {
   recorderExpiresAt?: number;
 }
 
-export function toRoom(value: RoomRecord): Room {
+function toRoom(value: RoomRecord): Room {
   return {
     id: value.id,
     name: value.name,
