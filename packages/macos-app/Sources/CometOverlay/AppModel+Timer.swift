@@ -40,7 +40,8 @@ extension AppModel {
     presentationTimerPresenter.apply(
       isEnabled: settings.presentationTimerEnabled,
       selectedDisplayID: settings.selectedDisplayID,
-      snapshot: presentationTimerSnapshot
+      snapshot: presentationTimerSnapshot,
+      opacity: settings.presentationTimerOpacity
     )
   }
 
