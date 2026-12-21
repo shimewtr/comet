@@ -60,6 +60,7 @@ enum PresentationTimerWindowMetrics {
 private final class PresentationTimerViewModel: ObservableObject {
   @Published var snapshot: PresentationTimerSnapshot
   @Published var isHovered = false
+  var isPointerInside = false
   var expansionTask: Task<Void, Never>?
   var collapseTask: Task<Void, Never>?
 
@@ -91,6 +92,7 @@ public final class PresentationTimerWindowManager: NSObject {
   public var onAdjust: ((Int) -> Void)?
 
   private var timers: [CGDirectDisplayID: ScreenTimer] = [:]
+  private var hoverTrackingTask: Task<Void, Never>?
   private var configuration = Configuration(isEnabled: false, selectedDisplayID: nil)
   private var snapshot = PresentationTimerSnapshot(
     status: .stopped,
@@ -140,6 +142,8 @@ public final class PresentationTimerWindowManager: NSObject {
   }
 
   private func refreshWindows() {
+    hoverTrackingTask?.cancel()
+    hoverTrackingTask = nil
     for timer in timers.values {
       timer.window.orderOut(nil)
     }
@@ -150,6 +154,36 @@ public final class PresentationTimerWindowManager: NSObject {
       let timer = makeTimer(on: screen)
       timers[ScreenIdentity.directDisplayID(for: screen)] = timer
       timer.window.orderFrontRegardless()
+    }
+    startHoverTracking()
+  }
+
+  /// Hover is derived from the pointer position instead of SwiftUI's onHover. onHover stops
+  /// firing once the card is drawn faintly, and it also reports the transparent glow inset.
+  private func startHoverTracking() {
+    guard !timers.isEmpty else { return }
+    hoverTrackingTask = Task { @MainActor [weak self] in
+      while true {
+        do {
+          try await Task.sleep(for: .milliseconds(80))
+        } catch {
+          return
+        }
+        guard let self else { return }
+        self.updateHover(at: NSEvent.mouseLocation)
+      }
+    }
+  }
+
+  private func updateHover(at location: NSPoint) {
+    // A drag that started on the slider or the panel may leave the card, and a drag from another
+    // app may cross it. Neither should expand or collapse the panel.
+    guard NSEvent.pressedMouseButtons == 0 else { return }
+    for timer in timers.values {
+      let isInside = cardFrame(of: timer.window, model: timer.model).contains(location)
+      guard isInside != timer.model.isPointerInside else { continue }
+      timer.model.isPointerInside = isInside
+      handleHoverChange(isInside, window: timer.window, model: timer.model)
     }
   }
 
@@ -182,10 +216,6 @@ public final class PresentationTimerWindowManager: NSObject {
     window.contentView = NSHostingView(
       rootView: PresentationTimerView(
         model: model,
-        onHover: { [weak self, weak window, weak model] isHovered in
-          guard let self, let window, let model else { return }
-          self.handleHoverChange(isHovered, window: window, model: model)
-        },
         onStart: { [weak self] in self?.onStart?() },
         onPause: { [weak self] in self?.onPause?() },
         onStop: { [weak self] in self?.onStop?() },
@@ -225,14 +255,15 @@ public final class PresentationTimerWindowManager: NSObject {
       return
     }
 
-    // Resizing a borderless panel can briefly emit hover=false even though the pointer is still
-    // inside the expanded card. Keep it expanded for a short grace period, then wait until the
-    // pointer has actually left the card before collapsing.
+    // Keep the panel expanded for a short grace period so that grazing the edge does not make it
+    // flicker, then wait until the pointer has left the card and no drag is in progress.
     model.collapseTask = Task { @MainActor [weak self, weak window, weak model] in
       do {
         try await Task.sleep(for: .milliseconds(200))
         guard let self, let window, let model else { return }
-        while self.cardFrame(of: window, model: model).contains(NSEvent.mouseLocation) {
+        while self.cardFrame(of: window, model: model).contains(NSEvent.mouseLocation)
+          || NSEvent.pressedMouseButtons != 0
+        {
           try await Task.sleep(for: .milliseconds(80))
         }
         guard !Task.isCancelled else { return }
@@ -286,7 +317,6 @@ public final class PresentationTimerWindowManager: NSObject {
 
 private struct PresentationTimerView: View {
   @ObservedObject var model: PresentationTimerViewModel
-  let onHover: (Bool) -> Void
   let onStart: () -> Void
   let onPause: () -> Void
   let onStop: () -> Void
@@ -307,9 +337,6 @@ private struct PresentationTimerView: View {
               lineWidth: 2
             )
         }
-        // Track hover on the card itself; the surrounding inset only exists for the glow.
-        .contentShape(RoundedRectangle(cornerRadius: cornerRadius))
-        .onHover(perform: onHover)
         .shadow(
           color: glowColor.opacity(glowOpacity(at: context.date)),
           radius: glowRadius(at: context.date)
