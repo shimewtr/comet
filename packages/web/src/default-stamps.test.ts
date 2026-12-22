@@ -44,6 +44,40 @@ describe('default-stamps', () => {
     expect(buildDefaultStamps([])).toEqual(DEFAULT_EMOJI_STAMPS);
   });
 
+  it('puts frequently used stamps first in the 12 slots after the 28 emoji', () => {
+    const stamps = Array.from({ length: 20 }, (_, i) => custom(i));
+    const usage = [
+      { id: 'emoji-1f430', name: '🐰', count: 5, lastUsedAt: 2 },
+      { id: 'stamp-15', name: 's15', count: 3, lastUsedAt: 1 },
+    ];
+    const defaults = buildDefaultStamps(stamps, usage);
+    expect(defaults).toHaveLength(40);
+    expect(defaults.slice(0, 28)).toEqual(DEFAULT_EMOJI_STAMPS.slice(0, 28));
+    expect(defaults.slice(28)).toEqual([
+      emojiStamp('1f430', '🐰'),
+      custom(15),
+      ...stamps.slice(0, 10),
+    ]);
+  });
+
+  it('does not repeat a stamp that is already among the 28 emoji or the custom stamps', () => {
+    const usage = [
+      { id: 'emoji-1f44f', name: '👏', count: 9, lastUsedAt: 3 },
+      { id: 'stamp-0', name: 's0', count: 2, lastUsedAt: 2 },
+      { id: 'emoji-1f60a', name: '😊', count: 1, lastUsedAt: 1 },
+    ];
+    const defaults = buildDefaultStamps([custom(0), custom(1)], usage);
+    const ids = defaults.map((stamp) => stamp.id);
+    expect(ids).toHaveLength(40);
+    expect(new Set(ids).size).toBe(40);
+    expect(ids.slice(28, 31)).toEqual(['stamp-0', 'emoji-1f60a', 'stamp-1']);
+  });
+
+  it('skips a used custom stamp that is no longer registered', () => {
+    const usage = [{ id: 'stamp-gone', name: 'x', count: 9, lastUsedAt: 1 }];
+    expect(buildDefaultStamps([], usage)).toEqual(DEFAULT_EMOJI_STAMPS);
+  });
+
   it('builds an emoji stamp with the emoji- id', () => {
     expect(emojiStamp('1f44f', '👏')).toEqual({
       id: 'emoji-1f44f',

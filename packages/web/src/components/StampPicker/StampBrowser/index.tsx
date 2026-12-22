@@ -14,13 +14,13 @@ interface Section {
   key: string;
   label: string;
   stamps: readonly Stamp[];
-  /** 見出しを出さない（先頭の共通のスタンプ。名前はタブと読み上げにだけ使う） */
+  /** 見出しを出さない（先頭のよく使うスタンプ。名前はタブと読み上げにだけ使う） */
   hideHeading?: boolean;
 }
 
 /**
  * タブのアイコン。emoji-picker-react 標準のアイコン画像（横に 10 個並んだスプライト）の何列目を使うか。
- * 先頭の共通のスタンプとカスタムは、標準の画像を使わずに SVG で描く（StarTabIcon、CometTabIcon）
+ * 先頭のよく使うスタンプとカスタムは、標準の画像を使わずに SVG で描く（StarTabIcon、CometTabIcon）
  */
 const TAB_ICON_COLUMN: Record<string, number> = {
   smileys_people: 0,
@@ -51,7 +51,7 @@ function DrawnTabIcon({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** 先頭の共通のスタンプのタブに使う星 */
+/** 先頭のよく使うスタンプのタブに使う星 */
 function StarTabIcon() {
   return (
     <DrawnTabIcon>
@@ -72,8 +72,8 @@ function CometTabIcon() {
 
 /**
  * 絵文字ピッカー風の一覧。上に種類のタブ、下に高さを決めたスクロール領域を置き、
- * 「共通の 40 個 → カスタム → すべての絵文字（種類ごと）」を続けて並べる。
- * 先頭の共通の 40 個は見出しなしで出し、カスタムと絵文字の種類には見出しを付ける。
+ * 「決まった絵文字とよく使うスタンプの 40 個 → カスタム → すべての絵文字（種類ごと）」を続けて並べる。
+ * 先頭の 40 個は見出しなしで出し、カスタムと絵文字の種類には見出しを付ける。
  * 下の端は薄くぼかして、続きがあることを見せる
  */
 export function StampBrowser({
@@ -108,7 +108,7 @@ export function StampBrowser({
   const sections: Section[] = [
     {
       key: 'shared',
-      label: '共通のスタンプ',
+      label: 'よく使うスタンプ',
       stamps: defaults,
       hideHeading: true,
     },
