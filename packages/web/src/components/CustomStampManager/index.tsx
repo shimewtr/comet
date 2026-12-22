@@ -73,15 +73,16 @@ export function CustomStampManager({
         onDeleteStamp={handleDelete}
         onOpenUploadDialog={() => setShowUploadDialog(true)}
       />
-      <UploadDialog
-        // 開くたびに名前欄を入れ直す
-        key={uploadOnlyWithName ?? ''}
-        isOpen={isOpen && (isUploadOnly || showUploadDialog)}
-        onClose={closeUploadDialog}
-        initialName={uploadOnlyWithName ?? ''}
-        onUpload={handleUpload}
-        uploading={uploading}
-      />
+      {/* 開いているあいだだけ描画する。開くたびに作り直すので、同じ言葉で開き直しても名前欄に入る */}
+      {isOpen && (isUploadOnly || showUploadDialog) && (
+        <UploadDialog
+          isOpen
+          onClose={closeUploadDialog}
+          initialName={uploadOnlyWithName ?? ''}
+          onUpload={handleUpload}
+          uploading={uploading}
+        />
+      )}
     </>
   );
 }
