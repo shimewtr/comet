@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { type Stamp } from '@comet/shared';
 import { SectionBase } from '../common/SectionBase';
 import { SearchIcon } from '../../assets/icons';
@@ -14,6 +14,7 @@ import {
   searchStamps,
   type EmojiSearchEntry,
 } from '../../stamp-search';
+import { loadStampUsage, recordStampUse } from '../../stamp-usage';
 import './style.scss';
 
 interface StampPickerProps {
@@ -26,8 +27,8 @@ interface StampPickerProps {
 }
 
 /**
- * スタンプ欄。上に検索欄を常に出し、その下に絵文字ピッカー風の一覧（全員共通の 40 個 → カスタム → すべての絵文字）を並べる。
- * 打つと一覧の代わりに検索結果を並べる。並びを個人ごとに変える機能は持たない
+ * スタンプ欄。上に検索欄を常に出し、その下に絵文字ピッカー風の一覧（決まった絵文字とよく使うスタンプの 40 個 → カスタム → すべての絵文字）を並べる。
+ * 打つと一覧の代わりに検索結果を並べる
  */
 export function StampPicker({
   customStamps,
@@ -38,9 +39,19 @@ export function StampPicker({
   const [query, setQuery] = useState('');
   // すべての絵文字の検索用データ。検索欄に触れたときに読み込み、それまでは並んでいるスタンプとカスタムだけから探す
   const [emojiIndex, setEmojiIndex] = useState<EmojiSearchEntry[] | null>(null);
+  // よく使うスタンプは開いたときの履歴で決める。送るたびに並べ替えると、押そうとしたスタンプが動いてしまう
+  const [usage] = useState(loadStampUsage);
   const defaults = useMemo(
-    () => buildDefaultStamps(customStamps),
-    [customStamps]
+    () => buildDefaultStamps(customStamps, usage),
+    [customStamps, usage]
+  );
+  // 送ったスタンプを履歴に足す。並びに効くのは次に開いたとき
+  const selectStamp = useCallback(
+    (stamp: Stamp) => {
+      recordStampUse(stamp);
+      onSelectStamp(stamp);
+    },
+    [onSelectStamp]
   );
   const isSearching = query.trim() !== '';
   const results = useMemo(
@@ -73,7 +84,7 @@ export function StampPicker({
     if (event.nativeEvent.isComposing) return;
     if (event.key === 'Enter') {
       event.preventDefault();
-      if (!disabled && results[0]) onSelectStamp(results[0]);
+      if (!disabled && results[0]) selectStamp(results[0]);
     } else if (event.key === 'Escape') {
       setQuery('');
     }
@@ -130,7 +141,7 @@ export function StampPicker({
             defaults={defaults}
             customStamps={customStamps}
             disabled={disabled}
-            onSelect={onSelectStamp}
+            onSelect={selectStamp}
           />
         ) : results.length > 0 ? (
           <div className="stamp-search-results" aria-live="polite">
@@ -140,7 +151,7 @@ export function StampPicker({
             <StampGrid
               stamps={results}
               disabled={disabled}
-              onSelect={onSelectStamp}
+              onSelect={selectStamp}
             />
           </div>
         ) : (

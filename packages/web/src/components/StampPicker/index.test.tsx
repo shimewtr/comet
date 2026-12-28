@@ -44,6 +44,23 @@ describe('StampPicker search', () => {
   useInMemoryLocalStorage();
   afterEach(cleanup);
 
+  it('remembers sent stamps and lists the frequently used ones next time', () => {
+    const first = renderPicker();
+    fireEvent.change(first.input, { target: { value: 'ねこ' } });
+    fireEvent.keyDown(first.input, { key: 'Enter' });
+    expect(first.onSelectStamp).toHaveBeenCalledWith(cat);
+    cleanup();
+
+    const dog: Stamp = { ...cat, id: 'stamp-dog', name: 'いぬ' };
+    render(<StampPicker customStamps={[dog, cat]} onSelectStamp={vi.fn()} />);
+    const frequent = screen.getByRole('region', { name: 'よく使うスタンプ' });
+    const names = within(frequent)
+      .getAllByRole('button')
+      .map((button) => button.getAttribute('title'));
+    // 決まった 28 個のあとは、送ったことのある「ねこ」が登録順で先の「いぬ」より前に来る
+    expect(names.slice(28, 30)).toEqual([cat.name, dog.name]);
+  });
+
   it('always shows the search box above the default stamps', () => {
     renderPicker();
     expect(screen.getByRole('searchbox')).toBeTruthy();
@@ -58,7 +75,7 @@ describe('StampPicker search', () => {
     const tabs = screen
       .getAllByRole('tab')
       .map((tab) => tab.getAttribute('aria-label'));
-    expect(tabs).toEqual(['共通のスタンプ', 'カスタム']);
+    expect(tabs).toEqual(['よく使うスタンプ', 'カスタム']);
     const custom = screen.getByRole('region', { name: 'カスタム' });
     expect(
       within(custom).getByRole('button', { name: 'はくしゅ_ねこ を送る' })
@@ -89,7 +106,7 @@ describe('StampPicker search', () => {
     fireEvent.keyDown(input, { key: 'Escape' });
 
     expect((input as HTMLInputElement).value).toBe('');
-    const shared = screen.getByRole('region', { name: '共通のスタンプ' });
+    const shared = screen.getByRole('region', { name: 'よく使うスタンプ' });
     expect(
       within(shared).getAllByRole('button', { name: / を送る$/ })
     ).toHaveLength(40);

@@ -1,14 +1,14 @@
 import type { Stamp } from '@comet/shared';
+import type { StampUsageEntry } from './stamp-usage';
 
-/** 最初から並べるスタンプの数。OS の絵文字 28 個と、カスタムスタンプ 12 個にする */
+/** 最初から並べるスタンプの数。決まった絵文字 28 個と、その人がよく使うスタンプ 12 個にする */
 export const DEFAULT_STAMP_COUNT = 40;
-const DEFAULT_CUSTOM_STAMP_COUNT = 12;
-const DEFAULT_PRIMARY_EMOJI_COUNT =
-  DEFAULT_STAMP_COUNT - DEFAULT_CUSTOM_STAMP_COUNT;
+const FREQUENT_STAMP_COUNT = 12;
+const DEFAULT_PRIMARY_EMOJI_COUNT = DEFAULT_STAMP_COUNT - FREQUENT_STAMP_COUNT;
 
 /**
  * 最初から並べる絵文字。7 個ずつ意味でまとめて並べる。
- * 先頭の 28 個を使い、カスタムスタンプが 12 個に満たないときは続きで埋める
+ * 先頭の 28 個は必ず並べ、残りの 12 個が履歴とカスタムスタンプで埋まらないときは続きで埋める
  */
 const DEFAULT_EMOJI: readonly { unified: string; char: string }[] = [
   // ほめる
@@ -43,7 +43,7 @@ const DEFAULT_EMOJI: readonly { unified: string; char: string }[] = [
   { unified: '1f64b', char: '🙋' },
   { unified: '1f44b', char: '👋' },
   { unified: '1fae1', char: '🫡' },
-  // カスタムスタンプが足りないときに埋める分
+  // 履歴とカスタムスタンプが足りないときに埋める分
   { unified: '1f60a', char: '😊' },
   { unified: '1f622', char: '😢' },
   { unified: '1f38a', char: '🎊' },
@@ -72,22 +72,45 @@ export const DEFAULT_EMOJI_STAMPS: readonly Stamp[] = DEFAULT_EMOJI.map(
   ({ unified, char }) => emojiStamp(unified, char)
 );
 
+const EMOJI_ID_PREFIX = 'emoji-';
+
+/** 履歴の 1 件をスタンプに戻す。消されたカスタムスタンプは戻せないので null */
+function stampFromUsage(
+  entry: StampUsageEntry,
+  customById: ReadonlyMap<string, Stamp>
+): Stamp | null {
+  if (entry.id.startsWith(EMOJI_ID_PREFIX)) {
+    return emojiStamp(entry.id.slice(EMOJI_ID_PREFIX.length), entry.name);
+  }
+  return customById.get(entry.id) ?? null;
+}
+
 /**
- * 最初から並べるスタンプ。絵文字 28 個のあとに、登録済みのカスタムスタンプを一覧の先頭から 12 個並べる。
- * カスタムスタンプが 12 個に満たないとき（まだ読み込み中のときも含む）は、残りを絵文字で埋める。
- * 並びは全員で同じで、個人ごとには変えない（ほかのスタンプは検索で探す）
+ * 最初から並べるスタンプ。決まった絵文字 28 個のあとに、その人がよく使うスタンプを 12 個並べる。
+ * 12 個の中身は、履歴のよく使う順（決まった 28 個に入っているものは除く）→ 登録済みのカスタムスタンプの先頭から
+ * → 埋め合わせの絵文字、の順で埋める。履歴がない人やカスタムスタンプを読み込み中のときも 40 個になる
  */
-export function buildDefaultStamps(customStamps: readonly Stamp[]): Stamp[] {
-  const custom = customStamps.slice(0, DEFAULT_CUSTOM_STAMP_COUNT);
-  const emoji = DEFAULT_EMOJI_STAMPS.slice(
-    0,
-    DEFAULT_STAMP_COUNT - custom.length
-  );
-  return [
-    ...emoji.slice(0, DEFAULT_PRIMARY_EMOJI_COUNT),
-    ...custom,
-    ...emoji.slice(DEFAULT_PRIMARY_EMOJI_COUNT),
+export function buildDefaultStamps(
+  customStamps: readonly Stamp[],
+  usage: readonly StampUsageEntry[] = []
+): Stamp[] {
+  const primary = DEFAULT_EMOJI_STAMPS.slice(0, DEFAULT_PRIMARY_EMOJI_COUNT);
+  const customById = new Map(customStamps.map((stamp) => [stamp.id, stamp]));
+  const candidates = [
+    ...usage.map((entry) => stampFromUsage(entry, customById)),
+    ...customStamps,
+    ...DEFAULT_EMOJI_STAMPS.slice(DEFAULT_PRIMARY_EMOJI_COUNT),
   ];
+
+  const seen = new Set(primary.map((stamp) => stamp.id));
+  const frequent: Stamp[] = [];
+  for (const stamp of candidates) {
+    if (frequent.length >= FREQUENT_STAMP_COUNT) break;
+    if (!stamp || seen.has(stamp.id)) continue;
+    seen.add(stamp.id);
+    frequent.push(stamp);
+  }
+  return [...primary, ...frequent];
 }
 
 /** 以前の「パレット」機能がブラウザに保存していたキー。もう使わないので見つけたら消す */
