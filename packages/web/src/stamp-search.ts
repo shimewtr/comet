@@ -214,14 +214,14 @@ export function searchStamps(
 
 /** 一覧に並べる絵文字の種類。順番と見出しは emoji-picker-react の標準に合わせる */
 const EMOJI_CATEGORIES = [
-  { key: 'smileys_people', label: 'スマイリー・人', icon: '😀' },
-  { key: 'animals_nature', label: '動物・自然', icon: '🐻' },
-  { key: 'food_drink', label: '食べ物・飲み物', icon: '🍔' },
-  { key: 'travel_places', label: '旅行・場所', icon: '✈️' },
-  { key: 'activities', label: 'アクティビティ', icon: '⚽' },
-  { key: 'objects', label: '物', icon: '💡' },
-  { key: 'symbols', label: '記号', icon: '🔣' },
-  { key: 'flags', label: '旗', icon: '🏳️' },
+  { key: 'smileys_people', label: 'スマイリー・人' },
+  { key: 'animals_nature', label: '動物・自然' },
+  { key: 'food_drink', label: '食べ物・飲み物' },
+  { key: 'travel_places', label: '旅行・場所' },
+  { key: 'activities', label: 'アクティビティ' },
+  { key: 'objects', label: '物' },
+  { key: 'symbols', label: '記号' },
+  { key: 'flags', label: '旗' },
 ] as const;
 
 /**
@@ -233,17 +233,15 @@ const MAX_EMOJI_VERSION = 14;
 export interface EmojiCategory {
   key: string;
   label: string;
-  icon: string;
   stamps: Stamp[];
 }
 
 /** すべての絵文字を種類ごとに並べたもの。一覧表示に使う */
 export function loadEmojiCategories(): Promise<EmojiCategory[]> {
   return loadEmojiDataFiles().then(([ja]) =>
-    EMOJI_CATEGORIES.map(({ key, label, icon }) => ({
+    EMOJI_CATEGORIES.map(({ key, label }) => ({
       key,
       label,
-      icon,
       stamps: (ja.emojis[key] ?? [])
         .filter((emoji) => Number(emoji.a ?? 0) <= MAX_EMOJI_VERSION)
         .map((emoji) => emojiStamp(emoji.u, emojiFromUnified(emoji.u))),

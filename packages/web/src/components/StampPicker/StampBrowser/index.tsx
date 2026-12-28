@@ -13,10 +13,61 @@ interface StampBrowserProps {
 interface Section {
   key: string;
   label: string;
-  icon: string;
   stamps: readonly Stamp[];
   /** 見出しを出さない（先頭の共通のスタンプ。名前はタブと読み上げにだけ使う） */
   hideHeading?: boolean;
+}
+
+/**
+ * タブのアイコン。emoji-picker-react 標準のアイコン画像（横に 10 個並んだスプライト）の何列目を使うか。
+ * 先頭の共通のスタンプとカスタムは、標準の画像を使わずに SVG で描く（StarTabIcon、CometTabIcon）
+ */
+const TAB_ICON_COLUMN: Record<string, number> = {
+  smileys_people: 0,
+  animals_nature: 1,
+  food_drink: 2,
+  travel_places: 3,
+  activities: 4,
+  objects: 5,
+  symbols: 6,
+  flags: 7,
+};
+
+/** SVG で描くタブのアイコン。標準のアイコン（20px の枠に描いた線画）と大きさ・線の太さをそろえる */
+function DrawnTabIcon({ children }: { children: React.ReactNode }) {
+  return (
+    <svg
+      className="stamp-browser-tab-icon stamp-browser-tab-drawn"
+      viewBox="1.5 1.7 17 17"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.05"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {children}
+    </svg>
+  );
+}
+
+/** 先頭の共通のスタンプのタブに使う星 */
+function StarTabIcon() {
+  return (
+    <DrawnTabIcon>
+      <path d="M10 4.1l1.53 4.1 4.37.18-3.43 2.72 1.17 4.22L10 12.9l-3.64 2.42 1.17-4.22L4.1 8.38l4.37-.18z" />
+    </DrawnTabIcon>
+  );
+}
+
+/** カスタムのタブに使う Comet のロゴ（輪と、輪を突き抜ける彗星） */
+function CometTabIcon() {
+  return (
+    <DrawnTabIcon>
+      <path d="M15.21 4.99L7.39 10.66A1.55 1.55 0 1 0 9.54 12.81z" />
+      <path d="M15.42 8.44A5.7 5.7 0 1 1 11.76 4.78" />
+    </DrawnTabIcon>
+  );
 }
 
 /**
@@ -58,12 +109,11 @@ export function StampBrowser({
     {
       key: 'shared',
       label: '共通のスタンプ',
-      icon: '⭐',
       stamps: defaults,
       hideHeading: true,
     },
     ...(customStamps.length > 0
-      ? [{ key: 'custom', label: 'カスタム', icon: '🖼️', stamps: customStamps }]
+      ? [{ key: 'custom', label: 'カスタム', stamps: customStamps }]
       : []),
     ...categories,
   ];
@@ -108,7 +158,21 @@ export function StampBrowser({
             title={section.label}
             aria-label={section.label}
           >
-            <span aria-hidden="true">{section.icon}</span>
+            {section.key === 'shared' ? (
+              <StarTabIcon />
+            ) : section.key === 'custom' ? (
+              <CometTabIcon />
+            ) : (
+              <span
+                className="stamp-browser-tab-icon"
+                style={
+                  {
+                    '--icon-column': TAB_ICON_COLUMN[section.key] ?? 0,
+                  } as React.CSSProperties
+                }
+                aria-hidden="true"
+              />
+            )}
           </button>
         ))}
       </div>
