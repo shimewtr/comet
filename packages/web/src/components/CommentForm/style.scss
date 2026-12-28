@@ -2,8 +2,6 @@
 $radius-inner: calc(#{$radius-md} - #{$border-width});
 // 幅の狭い端末でのチップの高さ
 $chip-height-compact: 28px;
-// さらに狭い端末（小型スマホ）。チップの隙間を詰めて設定行を 1 行に収める
-$breakpoint-xs: 400px;
 
 .comment-form {
   display: flex;
@@ -24,10 +22,10 @@ $breakpoint-xs: 400px;
       border-color $transition-base,
       box-shadow $transition-base;
 
-    // 設定やツールバーの操作では光らせず、入力欄そのものにフォーカスがあるときだけ枠を強調する
+    // 設定やツールバーの操作では光らせず、入力欄そのものにフォーカスがあるときだけ枠を強調する。
+    // 枠はツールバーとプレビューまで囲んで大きいので、外側のリングは付けず枠線の色だけ変える
     &:has(.comment-input:focus) {
       border-color: $color-primary;
-      box-shadow: $shadow-focus;
     }
   }
 
@@ -136,33 +134,6 @@ $breakpoint-xs: 400px;
     }
   }
 
-  .persist-chip {
-    display: inline-flex;
-    align-items: center;
-    height: $button-height-sm;
-    padding: 0 $space-sm;
-    gap: $space-xs;
-    border: $border-width-thin solid $color-border;
-    border-radius: 999px;
-    background-color: $color-bg-white;
-    color: $color-text-secondary;
-    font-size: $font-xs;
-    white-space: nowrap;
-    cursor: pointer;
-    user-select: none;
-
-    input {
-      width: 14px;
-      height: 14px;
-      margin: 0;
-      accent-color: $color-primary;
-    }
-
-    &:has(input:focus-visible) {
-      box-shadow: $shadow-focus;
-    }
-  }
-
   // チップから開くドロップダウンメニュー
   .setting-menu-list {
     z-index: $z-dropdown;
@@ -257,7 +228,8 @@ $breakpoint-xs: 400px;
 
   // 設定チップと盛り上げモードのトグル。丸いピル型で、押すと選択肢が下に開く
   .setting-chip,
-  .danmaku-chip {
+  .danmaku-chip,
+  .preview-chip {
     display: inline-flex;
     align-items: center;
     height: $button-height-sm;
@@ -342,11 +314,21 @@ $breakpoint-xs: 400px;
   }
 
   // 盛り上げモードはアイコンだけの丸ボタン
-  .danmaku-chip {
+  .danmaku-chip,
+  .preview-chip {
     justify-content: center;
     width: $button-height-sm;
     padding: 0;
     color: $color-text-muted;
+  }
+
+  // プレビューの切り替えは入力の見え方の設定なので、職人設定とは離して右側（リセットの手前）に置く
+  .preview-chip {
+    margin-left: auto;
+  }
+
+  .preview-chip + .composer-reset {
+    margin-left: 0;
   }
 
   // 下段: 入力欄と送信ボタンを同じ行に並べる。枠線は .comment-composer 側で描く。
@@ -438,11 +420,11 @@ $breakpoint-xs: 400px;
     }
   }
 
-  // 幅の狭い端末では、チップ・盛り上げモード・リセットを一回り小さくして設定行を 1 行に収める
+  // 幅の狭い端末では、チップ・盛り上げモード・リセットを一回り小さくし、隙間も詰めて設定行を 1 行に収める
   @media (max-width: $breakpoint-sm) {
     .setting-chip,
     .danmaku-chip,
-    .persist-chip,
+    .preview-chip,
     .composer-reset {
       height: $chip-height-compact;
       font-size: $font-xs;
@@ -464,12 +446,11 @@ $breakpoint-xs: 400px;
     }
 
     .danmaku-chip,
+    .preview-chip,
     .composer-reset {
       width: $chip-height-compact;
     }
-  }
 
-  @media (max-width: $breakpoint-xs) {
     .composer-settings {
       gap: 3px;
     }

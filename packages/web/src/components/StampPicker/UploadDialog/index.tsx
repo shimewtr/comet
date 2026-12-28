@@ -7,6 +7,8 @@ interface UploadDialogProps {
   onClose: () => void;
   onUpload: (file: File, name: string) => Promise<void>;
   uploading: boolean;
+  /** 名前欄に最初から入れておく言葉（検索で見つからなかった言葉など） */
+  initialName?: string;
 }
 
 export function UploadDialog({
@@ -14,8 +16,9 @@ export function UploadDialog({
   onClose,
   onUpload,
   uploading,
+  initialName = '',
 }: UploadDialogProps) {
-  const [uploadName, setUploadName] = useState('');
+  const [uploadName, setUploadName] = useState(initialName);
   const [uploadFile, setUploadFile] = useState<File | null>(null);
 
   // プレビュー用のblob URLはファイルが変わる・アンマウント時に破棄する

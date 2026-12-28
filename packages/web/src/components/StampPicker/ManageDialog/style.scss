@@ -12,11 +12,6 @@
 .stamp-dialog-container {
   width: 100%;
   max-width: 560px;
-
-  // パレット編集ダイアログ
-  &.is-wide {
-    max-width: 640px;
-  }
 }
 
 .stamp-manage-dialog {

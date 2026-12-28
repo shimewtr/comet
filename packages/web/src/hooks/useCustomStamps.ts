@@ -22,7 +22,7 @@ async function errorMessage(response: Response, fallback: string) {
 /**
  * カスタムスタンプの一覧取得・削除・アップロード。
  * HTTP API で完結するため、WebSocket の接続状態には依存させない。
- * 一覧はスタンプパレット（表示）とヘッダーの管理メニュー（編集）の両方で使うので App 側で持つ
+ * 一覧はスタンプ欄（表示）とヘッダーの管理メニュー（編集）の両方で使うので App 側で持つ
  */
 export function useCustomStamps() {
   const [customStamps, setCustomStamps] = useState<Stamp[]>([]);

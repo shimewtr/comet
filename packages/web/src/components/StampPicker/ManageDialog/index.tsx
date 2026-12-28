@@ -75,7 +75,7 @@ export function ManageDialog({
               className="stamp-manage-add"
               onClick={onOpenUploadDialog}
             >
-              ＋ スタンプを追加
+              ＋ カスタムスタンプを追加
             </button>
             <button
               type="button"
