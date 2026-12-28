@@ -77,11 +77,12 @@ export function StampPicker({
       });
   };
 
-  // Enter で先頭の結果を送り、Esc で検索をやめて元の並びに戻る
+  // Enter で先頭の結果を送り、Esc で検索をやめて元の並びに戻る。
+  // 日本語入力の変換確定の Enter では送らない（Safari は確定の Enter で isComposing が false になるので、keyCode の 229 でも見分ける）
   const handleSearchKeyDown = (
     event: React.KeyboardEvent<HTMLInputElement>
   ) => {
-    if (event.nativeEvent.isComposing) return;
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
     if (event.key === 'Enter') {
       event.preventDefault();
       if (!disabled && results[0]) selectStamp(results[0]);

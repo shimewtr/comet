@@ -44,6 +44,17 @@ describe('StampPicker search', () => {
   useInMemoryLocalStorage();
   afterEach(cleanup);
 
+  it('does not send a stamp on the Enter that confirms IME input', () => {
+    const { input, onSelectStamp } = renderPicker();
+    fireEvent.change(input, { target: { value: 'ねこ' } });
+    // Safari は変換確定の Enter を isComposing: false、keyCode: 229 で伝える
+    fireEvent.keyDown(input, { key: 'Enter', keyCode: 229 });
+    expect(onSelectStamp).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(input, { key: 'Enter', keyCode: 13 });
+    expect(onSelectStamp).toHaveBeenCalledWith(cat);
+  });
+
   it('remembers sent stamps and lists the frequently used ones next time', () => {
     const first = renderPicker();
     fireEvent.change(first.input, { target: { value: 'ねこ' } });
