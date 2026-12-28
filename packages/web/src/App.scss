@@ -1,5 +1,9 @@
 // ヘッダーの高さ。右ペインの固定位置と StatusToast の表示位置で共有する
 $app-header-height: 64px;
+// 2 列のときの中身の最大幅。広い画面では、入力（左）と履歴（右）が離れすぎないように中央へ寄せる
+$app-content-max-width: 1200px;
+// 2 列のときの履歴の幅
+$app-aside-width: 360px;
 
 .app {
   display: flex;
@@ -36,7 +40,10 @@ $app-header-height: 64px;
       align-items: center;
       justify-content: space-between;
       width: 100%;
+      // 中身と同じ幅で中央に寄せ、ロゴと入力欄の左端、Room 操作と履歴の右端をそろえる
+      max-width: $app-content-max-width;
       min-height: $app-header-height;
+      margin: 0 auto;
       padding: $space-sm $space-lg;
       gap: $space-sm $space-lg;
 
@@ -90,12 +97,14 @@ $app-header-height: 64px;
     }
   }
 
-  // ライブ画面はカードを並べず、左「入力（コメント・スタンプ）」右「履歴」の2つの面で構成する
+  // ライブ画面は、左「入力（コメント・スタンプ）」右「履歴」の 2 列で構成し、広い画面では中央に寄せる
   .app-content {
     display: flex;
     flex: 1;
     flex-direction: column;
     width: 100%;
+    // 中央に寄せた中身の左右も白い面にして、左ペインだけが白い箱に見えないようにする
+    background-color: $color-bg-white;
   }
 
   .app-content-main {
@@ -103,7 +112,10 @@ $app-header-height: 64px;
     flex: 1;
     flex-direction: row;
     align-items: stretch;
+    width: 100%;
+    max-width: $app-content-max-width;
     min-height: 0;
+    margin: 0 auto;
 
     // スマホ幅では縦積みにして、コメント履歴をスタンプの下に表示する
     @media (max-width: $breakpoint-sm) {
@@ -137,25 +149,28 @@ $app-header-height: 64px;
     }
   }
 
-  // 右ペイン：淡いグレーの面。ヘッダー下に固定し、履歴リストだけがペイン内でスクロールする
+  // 右ペイン：履歴のカード。ヘッダー下に固定し、履歴リストだけがカード内でスクロールする
   .app-aside {
     display: flex;
-    flex: 0 0 400px;
+    flex: 0 0 $app-aside-width;
     flex-direction: column;
-    border-left: $border-width-thin solid $color-border;
-    background-color: $color-bg-light;
+    padding: $space-lg $space-lg $space-lg 0;
 
-    // ヘッダーは高さ + 下境界線 1px ぶん占めるので、その直下に固定する
+    // ヘッダーは高さ + 下境界線 1px ぶん占めるので、その下に左ペインと同じ余白を空けて固定する
     > * {
       position: sticky;
-      top: calc(#{$app-header-height} + #{$border-width-thin});
-      height: calc(100dvh - #{$app-header-height} - #{$border-width-thin});
+      top: calc(#{$app-header-height} + #{$border-width-thin} + #{$space-lg});
+      height: calc(
+        100dvh - #{$app-header-height} - #{$border-width-thin} - #{$space-lg *
+          2}
+      );
     }
 
-    // スマホ幅では入力の下に積む。淡いグレーの面がそのまま区切りになるので、線や固定は付けない
+    // 狭い画面では入力の下に積む。淡いグレーの面がそのまま区切りになるので、枠や固定は付けない
     @media (max-width: $breakpoint-sm) {
       flex: 1 1 auto;
-      border-left: 0;
+      padding: 0;
+      background-color: $color-bg-light;
 
       > * {
         position: static;
@@ -182,14 +197,22 @@ $app-header-height: 64px;
     padding-left: 0;
   }
 
+  // 2 列のときは、淡いグレーの面を枠で囲んだカードにする（コメント欄・スタンプ欄の枠とそろえる）
   .app-aside .section-base {
     display: flex;
     flex-direction: column;
     min-height: 0;
-    padding: $space-lg $space-md;
+    padding: $space-md;
+    overflow: hidden;
+    border: $border-width-thin solid $color-border;
+    border-radius: $radius-lg;
+    background-color: $color-bg-light;
 
     @media (max-width: $breakpoint-sm) {
-      padding: $space-md;
+      overflow: visible;
+      border: 0;
+      border-radius: 0;
+      background-color: transparent;
     }
 
     .section-header {
